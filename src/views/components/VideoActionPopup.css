@@ -1,0 +1,28 @@
+/* Menu.css */
+.popup{
+  position: fixed; /* Use fixed positioning to keep it centered relative to the viewport */
+  top: 50%; /* Position it 50% down from the top */
+  left: 50%; /* Position it 50% from the left */
+  transform: translate(-50%, -50%); /* Center the popup */
+  height: 40vh;
+  width: 30vw;
+  overflow: hidden;
+  background-color: rgb(14, 14, 22);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2vh;
+  transition: transform 0.3s ease-in-out;
+  z-index: 10;
+  border-radius: 5%;
+}
+
+.popup.focused {
+  transform: translate(-50%, -50%) scale(1); /* Adjust the transform as needed when focused */
+}
+
+.btn {
+  cursor: pointer;
+  user-select: none;
+}
