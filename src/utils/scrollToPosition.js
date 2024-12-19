@@ -4,12 +4,12 @@ const scrollToPosition = (container, position, direction = "top") => {
     if (direction === "top") {
       container.scrollTo({
         top: position,
-        behavior: "smooth",
+        // behavior: "smooth",
       });
     } else if (direction === "left") {
       container.scrollTo({
         left: position,
-        behavior: "smooth",
+        // behavior: "smooth",
       });
     }
   } else {

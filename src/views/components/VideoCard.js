@@ -8,7 +8,7 @@ function VideoCard({ video, isFocused, onMouseOver, onClick }) {
   const CARD_HEIGHT = CARD_WIDTH * 0.9;
 
   const { channels, image_url, video_title, is_favorite, isLive } = video;
-  const imageSrc = video?.thumbnail?.[1080] || video?.featured_image?.[1080];
+  const imageSrc = video?.thumbnail?.[480] || video?.featured_image?.[480];
   return (
     <div
       id={video?.unique__id || video?.playlist_id}

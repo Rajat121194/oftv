@@ -47,9 +47,9 @@ const Row = ({
   useEffect(() => {
     if (isFocused && rowRef.current && rowRef.current.children[activeIndex]) {
       rowRef.current.children[activeIndex].scrollIntoView({
-        behavior: "smooth",
+        // behavior: "smooth",
         inline: "center",
-        block: "nearest", // Adjust for vertical alignment if needed
+        block: "nearest",
       });
     }
   }, [activeIndex, isFocused]);

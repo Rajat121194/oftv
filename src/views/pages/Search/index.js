@@ -330,7 +330,7 @@ const Search = () => {
       const nextIndex = currentIndex + 1;
       setSelectedCategory(genres[nextIndex]?.nickname);
       containerRef.current.children[nextIndex]?.scrollIntoView({
-        behavior: "smooth",
+        // behavior: "smooth",
         inline: "center",
       });
     } else if (action === keyEvents.ArrowLeft) {
@@ -341,7 +341,7 @@ const Search = () => {
         const prevIndex = currentIndex - 1;
         setSelectedCategory(genres[prevIndex]?.nickname);
         containerRef.current.children[prevIndex]?.scrollIntoView({
-          behavior: "smooth",
+          // behavior: "smooth",
           inline: "center",
         });
       }
@@ -401,7 +401,7 @@ const Search = () => {
     const focusedElement = scrollContainer?.children?.[index];
     if (focusedElement) {
       focusedElement.scrollIntoView({
-        behavior: "smooth",
+        // behavior: "smooth",
         block: "center",
         inline: "center",
       });
@@ -615,7 +615,9 @@ const Search = () => {
           </div>
         </div>
       </div>
-      <h2 style={{ marginLeft: "7rem" }}>Search Results {videos.length}</h2>
+      <h2 style={{ marginLeft: "7rem", position: "relative", top: "2rem" }}>
+        Search Results {videos.length}
+      </h2>
       {/* Video Section */}
       <div
         ref={scrollRefVideos}
@@ -625,6 +627,7 @@ const Search = () => {
           padding: "10px",
           marginTop: "10px",
           height: "50vh",
+          marginLeft: "2rem",
         }}
       >
         {videos.map((video, index) => (

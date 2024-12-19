@@ -20,7 +20,7 @@ const SideDrawer = ({ isVisible, onClose, onMouseEnter, onMouseLeave }) => {
   const handleNavigation = (selectedIndex) => {
     switch (selectedIndex) {
       case 0:
-        navigate("/");
+        navigate("/home");
         break;
       case 1:
         navigate("/creators");

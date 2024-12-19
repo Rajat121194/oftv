@@ -16,7 +16,7 @@ function PlaylistCard({
 
   const playlist = video;
   const { is_favorite } = playlist;
-  const thumbnail = playlist.profile_image?.large || playlist.thumbnail?.[1080];
+  const thumbnail = playlist.profile_image?.large || playlist.thumbnail?.[480];
 
   return (
     <div

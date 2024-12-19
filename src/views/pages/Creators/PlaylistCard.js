@@ -9,7 +9,7 @@ function PlaylistCard({ video, isFocused, onMouseOver, onClick }) {
 
   const playlist = video;
   const { is_favorite } = playlist;
-  const thumbnail = playlist.featured_image?.[1080];
+  const thumbnail = playlist.featured_image?.[480];
 
   return (
     <div

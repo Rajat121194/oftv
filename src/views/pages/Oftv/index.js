@@ -24,7 +24,7 @@ function Oftv() {
   const [activeRowIndex, setActiveRowIndex, activeRowIndexRef] = useStateRef(0);
   const [videos, setVideos, videosRef] = useStateRef([]);
   const [sliderList, setSliderList, sliderListRef] = useStateRef([]);
-  const [primaryMenu, setPrimaryMenu] = useState("Videos");
+  const [primaryMenu, setPrimaryMenu] = useState("Slider");
   const [selectedEpisode, setSelectedEpisode] = useState();
   const [popupIndex, setPopupIndex, popupIndexRef] = useStateRef(0);
   const [activeSlideIndex, setActiveSlideIndex, activeSlideIndexRef] =
@@ -160,7 +160,8 @@ function Oftv() {
     } catch (error) {
       console.error("Error fetching creators:", error.message);
     }
-  });
+  }, []);
+
   const searchData = useCallback(async () => {
     try {
       if (!window.offtvDataStore) {
@@ -207,7 +208,7 @@ function Oftv() {
     } catch (error) {
       console.error("Error fetching creators:", error.message);
     }
-  });
+  }, []);
 
   useEffect(() => {
     getVideos();
@@ -233,8 +234,10 @@ function Oftv() {
       // Move down if we're not at the bottom of the list
       if (focusedItemIndex === 0) {
         setFocusedItemIndex(focusedItemIndex + 1);
+        setActiveIndex(0);
       } else if (focusedItemIndex < videos?.length - 1) {
         setFocusedItemIndex(focusedItemIndex + 1);
+        setActiveIndex(0);
       }
     } else if (action === keyEvents.ArrowLeft) {
       // If on the first item in a row, open the side drawer
@@ -265,35 +268,35 @@ function Oftv() {
         console.log("Selected item:", selectedItem);
         handlePlayEpisode(selectedItem);
       }
+    } else if (action === keyEvents.Back) {
+      window.close();
     }
   };
   console.log("focus index ", focusedItemIndex);
   console.log("focus primaryMenu ", primaryMenu);
   console.log("activeSlideindex", activeSlideIndex);
-  const handleScrollToFocusedItem = () => {
-    const container = scrollRefItems.current;
-    const rowElement = container?.children[focusedItemIndex];
-    const itemElement = rowElement?.children[focusedItemIndex];
-
-    if (itemElement) {
-      const containerHeight = container.clientHeight;
-      const itemTop = itemElement.offsetTop;
-      const itemBottom = itemTop + itemElement.clientHeight;
-      const scrollTop = container.scrollTop;
-      const scrollBottom = scrollTop + containerHeight;
-      const threshold = containerHeight * SCROLL_THRESHOLD;
-
-      if (
-        itemTop < scrollTop + threshold ||
-        itemBottom > scrollBottom - threshold
-      ) {
-        container.scrollTo({
-          top: itemTop - containerHeight * 0.5 + itemElement.clientHeight * 0.5,
-          behavior: "smooth",
-        });
-      }
-    }
-  };
+  // const handleScrollToFocusedItem = () => {
+  //   const container = scrollRefItems.current;
+  //   const rowElement = container?.children[focusedItemIndex];
+  //   const itemElement = rowElement?.children[activeIndex];
+  //   if (itemElement) {
+  //     const containerHeight = container.clientHeight;
+  //     const itemTop = itemElement.offsetTop;
+  //     const itemBottom = itemTop + itemElement.clientHeight;
+  //     const scrollTop = container.scrollTop;
+  //     const scrollBottom = scrollTop + containerHeight;
+  //     const threshold = containerHeight * SCROLL_THRESHOLD;
+  //     if (
+  //       itemTop < scrollTop + threshold ||
+  //       itemBottom > scrollBottom - threshold
+  //     ) {
+  //       container.scrollTo({
+  //         top: itemTop - containerHeight * 0.5 + itemElement.clientHeight * 0.5,
+  //         behavior: "smooth",
+  //       });
+  //     }
+  //   }
+  // };
 
   const handleHeaderKeyDown = (action) => {
     if (action === keyEvents.ArrowDown) {
@@ -341,6 +344,23 @@ function Oftv() {
   //   };
   // }, [primaryMenu, focusedItemIndex, activeIndex]);
 
+  const handlePlaybuttonKey = (action) => {
+    // if (primaryMenu === "PlayButton") {
+    //   if (action === keyEvents.ArrowRight) {
+    //     setActiveSlideIndex(activeSlideIndexRef.current - 1);
+    //   }
+    //   if (action === keyEvents.ArrowLeft) {
+    //     setPrimaryMenu("SideDrawer");
+    //     setIsDrawerVisible(true);
+    //   }
+    //   if (action === keyEvents.Enter) {
+    //     navigate("/video-player", {
+    //       state: { item: sliderList[activeSlideIndex]?.unique_id },
+    //     });
+    //   }
+    // }
+  };
+  console.log("primary menu ...", primaryMenu);
   const handleSliderKeyDown = (action) => {
     if (action === keyEvents.ArrowLeft) {
       if (activeSlideIndex === 0) {
@@ -349,12 +369,20 @@ function Oftv() {
       }
       setActiveSlideIndex(activeSlideIndexRef.current - 1);
     } else if (action === keyEvents.ArrowRight) {
-      if (activeSlideIndex >= sliderList.items.length - 1) {
+      if (activeSlideIndex >= sliderList?.items?.length - 1) {
         setActiveSlideIndex(activeSlideIndexRef.current - 1);
       }
       setActiveSlideIndex(activeSlideIndexRef.current + 1);
     } else if (action === keyEvents.ArrowDown) {
       setPrimaryMenu("Videos");
+      setActiveIndex(0);
+      setFocusedItemIndex(0);
+    } else if (action === keyEvents.Enter) {
+      navigate("/video-player", {
+        state: { item: sliderList?.items[activeSlideIndex]?.unique_id },
+      });
+    } else if (action === keyEvents.Back) {
+      window.close();
     }
   };
 
@@ -376,7 +404,7 @@ function Oftv() {
         ensureSliderIsVisible(); // Ensure slider is visible in viewport
       }
 
-      handleScrollToFocusedItem();
+      // handleScrollToFocusedItem();
     };
 
     window.addEventListener("keydown", handleKeyDown);
@@ -391,10 +419,10 @@ function Oftv() {
       const rect = sliderContainer.getBoundingClientRect();
       const isVisible = rect.top >= 0 && rect.bottom <= window.innerHeight;
       if (!isVisible) {
-        sliderContainer.scrollIntoView({
-          behavior: "smooth",
-          block: "center",
-        });
+        // sliderContainer.scrollIntoView({
+        //   behavior: "smooth",
+        //   block: "center",
+        // });
       }
     }
   };
@@ -425,14 +453,14 @@ function Oftv() {
   console.log("slider list is .....", sliderList);
 
   return (
-    <div>
+    <div style={{ overflow: "hidden" }}>
       {/* <Header isFocused={primaryMenu === "Header"} heading="Home" /> */}
       <Slider
         slides={sliderList?.items}
         activeSlideIndex={activeSlideIndex}
         primaryMenu={primaryMenu}
       />
-      {primaryMenu === "Popup" && (
+      {/* {primaryMenu === "Popup" && (
         <VideoActionPopup
           popupIndex={popupIndex}
           setPopupIndex={setPopupIndex}
@@ -448,7 +476,7 @@ function Oftv() {
           }}
           selectedEpisode={selectedEpisode}
         />
-      )}
+      )} */}
       <SideDrawer
         isVisible={isDrawerVisible}
         onClose={handleCloseDrawer}
@@ -459,7 +487,7 @@ function Oftv() {
       />
       <div
         ref={scrollRefItems}
-        style={{ overflowY: "scroll", height: "100vh" }}
+        style={{ overflowY: "hidden", height: "70vh", marginTop: "2vh" }}
       >
         {videos?.map((videoRow, index) => (
           <Row

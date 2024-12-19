@@ -198,7 +198,7 @@ const Slider = ({ slides, activeSlideIndex, onSlideChange, primaryMenu }) => {
 
       const timer = setTimeout(() => {
         setVideoLoaded(true);
-      }, 1000); // Delay of 1 second before video starts
+      }, 6000); // Delay of 1 second before video starts
 
       return () => clearTimeout(timer);
     } else {
@@ -268,7 +268,17 @@ const Slider = ({ slides, activeSlideIndex, onSlideChange, primaryMenu }) => {
                 {/* <button className="play-button">Play</button> */}
                 <button className="play-button">
                   <FaPlay className="play-icon" />
-                  <span className="play-text">Play</span>
+                  <span
+                    className="play-text"
+                    style={{
+                      border:
+                        primaryMenu === "PlayButton" && activeSlideIndex
+                          ? "2px solid white"
+                          : "",
+                    }}
+                  >
+                    Play
+                  </span>
                 </button>
               </div>
             </div>
