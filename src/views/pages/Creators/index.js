@@ -220,11 +220,24 @@ function Creators() {
     }
   }, [primaryMenu, focusedVideoIndex]);
   const videoMouseOver = (index) => {
-    if (primaryMenu !== "Popup") {
-      // Check if popup is not open
-      setPrimaryMenu("Videos");
-      setFocusedVideoIndex(index);
-    }
+    // Check if popup is not open
+    setPrimaryMenu("Videos");
+    setFocusedVideoIndex(index);
+
+    // // Get the container and ensure we scroll to the hovered video
+    // const container = scrollRefVideos.current;
+    // const totalVideos = videosRef.current.length;
+
+    // if (container && index < totalVideos) {
+    //   const videoElement = container.children[index];
+    //   if (videoElement) {
+    //     videoElement.scrollIntoView({
+    //       behavior: "smooth",
+    //       block: "center",
+    //       inline: "center",
+    //     });
+    //   }
+    // }
   };
 
   const getEpisodes = (playlist) => {

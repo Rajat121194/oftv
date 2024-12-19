@@ -188,7 +188,7 @@ function Episodes() {
             inline: "center",
           });
         }
-      }, 100); // Ensure the DOM has updated
+      }, 100);
     }
   }, [focusedVideoIndex]);
 
@@ -267,7 +267,7 @@ function Episodes() {
               key={episode?.unique_id}
               video={episode}
               isFocused={focusedVideoIndex === index}
-              // onMouseOver={() => videoMouseOver(index)}
+              onMouseOver={() => videoMouseOver(index)}
               onClick={() => handlePlay(episode, index)}
               width={CARD_WIDTH}
               height={CARD_HEIGHT}

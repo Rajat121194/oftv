@@ -481,6 +481,86 @@ const Search = () => {
     navigate("/video-player", { state: { item: unique_id } });
   };
 
+  const videoMouseOver = (index) => {
+    // Check if popup is not open
+    setPrimaryMenu("Videos");
+    setFocusedVideoIndex(index);
+
+    // // Get the container and ensure we scroll to the hovered video
+    // const container = scrollRefVideos.current;
+    // const totalVideos = videosRef.current.length;
+
+    // if (container && index < totalVideos) {
+    //   const videoElement = container.children[index];
+
+    //   if (videoElement) {
+    //     // Get the position of the video element relative to the container
+    //     const videoPosition = videoElement.offsetTop;
+    //     const containerHeight = container.clientHeight;
+    //     const targetScroll =
+    //       videoPosition - containerHeight / 2 + videoElement.clientHeight / 2;
+
+    //     // Smooth scrolling function
+    //     const scrollSmoothly = (currentPosition, targetPosition) => {
+    //       const distance = targetPosition - currentPosition;
+    //       const step = distance / 10; // Adjust the step for smoothness
+
+    //       const animateScroll = () => {
+    //         const newPosition = currentPosition + step;
+    //         if (Math.abs(newPosition - targetPosition) < Math.abs(step)) {
+    //           container.scrollTop = targetPosition;
+    //         } else {
+    //           container.scrollTop = newPosition;
+    //           requestAnimationFrame(animateScroll);
+    //         }
+    //       };
+    //       requestAnimationFrame(animateScroll);
+    //     };
+
+    //     // Start smooth scroll to the target position
+    //     scrollSmoothly(container.scrollTop, targetScroll);
+    //   }
+    // }
+  };
+
+  const videoMouseOverGenre = (index) => {
+    setPrimaryMenu("Category");
+    setFocusedVideoIndex(index);
+    setSelectedCategory(genres[index]?.nickname);
+
+    // const container = containerRef.current;
+    // const totalGenres = genres.length;
+
+    // if (container && index < totalGenres) {
+    //   const genreElement = container.children[index];
+
+    //   if (genreElement) {
+    //     const genrePosition = genreElement.offsetLeft;
+    //     const containerWidth = container.clientWidth;
+    //     const targetScroll =
+    //       genrePosition - containerWidth / 2 + genreElement.clientWidth / 2;
+
+    //     const scrollSmoothly = (currentPosition, targetPosition) => {
+    //       const distance = targetPosition - currentPosition;
+    //       const step = distance / 10;
+
+    //       const animateScroll = () => {
+    //         const newPosition = currentPosition + step;
+    //         if (Math.abs(newPosition - targetPosition) < Math.abs(step)) {
+    //           container.scrollLeft = targetPosition;
+    //         } else {
+    //           container.scrollLeft = newPosition;
+    //           requestAnimationFrame(animateScroll);
+    //         }
+    //       };
+    //       requestAnimationFrame(animateScroll);
+    //     };
+
+    //     scrollSmoothly(container.scrollLeft, targetScroll);
+    //   }
+    // }
+  };
+
   return (
     // <div>
     //   <div
@@ -562,7 +642,7 @@ const Search = () => {
     // </div>
     <div style={{ display: "flex", flexDirection: "column", height: "100vh" }}>
       {/* Top Section */}
-      <div style={{ height: "50vh" }}>
+      <div style={{ height: "40vh" }}>
         <div
           style={{
             padding: "10px",
@@ -605,6 +685,7 @@ const Search = () => {
                 key={`${index}+${genre.id}`}
                 video={genre}
                 primaryMenu={primaryMenu}
+                onMouseOver={() => videoMouseOverGenre(index)}
                 isFocused={selectedCategory === genre.nickname}
                 onClick={() => {
                   setSelectedCategory(genre.nickname);
@@ -634,6 +715,7 @@ const Search = () => {
           <PlaylistCard
             key={`${index}+${video.unique_id}`}
             isFocused={focusedVideoIndex === index}
+            onMouseOver={() => videoMouseOver(index)}
             video={video}
             onClick={() => {
               gotoVideoPlayer(video.unique_id);
