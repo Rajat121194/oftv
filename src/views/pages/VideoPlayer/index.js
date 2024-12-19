@@ -434,7 +434,7 @@ function VideoPlayer() {
             background: "transparent",
             padding: "10px",
             borderRadius: "5px",
-            width: "90%",
+            width: "80%",
             color: "white",
             overflowY: "hidden",
           }}
@@ -457,15 +457,19 @@ function VideoPlayer() {
                 position: "absolute",
                 left: 0,
                 color: "black",
-                height: "50px",
-                width: "50px",
+                height: "4vw",
+                width: "4vw",
                 borderRadius: "50%",
                 borderColor: "white",
                 backgroundColor:
                   primaryMenu === "Replay" ? `${colors.primary}` : "",
               }}
             >
-              <img src={replayIcon} alt="Replay" />
+              <img
+                src={replayIcon}
+                alt="Replay"
+                style={{ width: 30, height: 30 }}
+              />
             </button>
 
             {/* Previous Button */}
@@ -473,9 +477,10 @@ function VideoPlayer() {
               onClick={handlePrev}
               style={{
                 color: "black",
-                height: "50px",
-                width: "50px",
+                height: "4vw",
+                width: "4vw",
                 borderRadius: "50%",
+                fontSize: 30,
                 borderColor: "white",
                 backgroundColor:
                   primaryMenu === "Prev" ? `${colors.primary}` : "",
@@ -489,15 +494,23 @@ function VideoPlayer() {
               onClick={handlePlayPause}
               style={{
                 color: "black",
-                height: "50px",
-                width: "50px",
+                height: "4vw",
+                width: "4vw",
                 borderRadius: "50%",
                 borderColor: "white",
                 backgroundColor:
                   primaryMenu === "Play" ? `${colors.primary}` : "",
               }}
             >
-              {isPlaying ? "⏸" : <img src={playIcon}></img>}
+              {isPlaying ? (
+                <span style={{ fontSize: 40 }}>⏸</span>
+              ) : (
+                <img
+                  src={playIcon}
+                  style={{ width: 30, height: 30 }}
+                  alt="Play"
+                />
+              )}
             </button>
 
             {/* Next Button */}
@@ -505,8 +518,9 @@ function VideoPlayer() {
               onClick={handleNext}
               style={{
                 color: "black",
-                height: "50px",
-                width: "50px",
+                height: "4vw",
+                width: "4vw",
+                fontSize: 30,
                 borderRadius: "50%",
                 borderColor: "white",
                 backgroundColor:
@@ -544,8 +558,8 @@ function VideoPlayer() {
             style={{
               display: "flex",
               justifyContent: "space-between",
-              fontSize: "12px",
-              marginTop: "5px",
+              fontSize: "2vw",
+              marginTop: "2vw",
             }}
           >
             <span>{formatTime(currentTime)}</span>

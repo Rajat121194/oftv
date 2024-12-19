@@ -27,7 +27,7 @@ const MenuItem = ({ icon, text, isFocused, onMouseOver, onClick }) => (
         justifyContent: "center",
         alignItems: "center",
         gap: "10px",
-        fontSize: "1vw",
+        fontSize: "5vmin",
         width: "20vw",
       }}
     >
@@ -61,7 +61,7 @@ const VideoActionPopup = ({
     <div className={`popup focused`} style={{ direction: "ltr" }}>
       <div style={{ marginBottom: 10, fontSize: 22 }}>Lgtv</div>
       <MenuItem
-        icon={<FaPlay />}
+        icon={<FaPlay sizef="50vw" />}
         text="Play"
         isFocused={popupIndex === 0}
         onMouseOver={() => onMouseOver(0)}
