@@ -79,6 +79,7 @@ function CreatorCard({
           marginTop: "1vh",
           justifyContent: "center",
           fontSize: "14px", // Reduced font size for the smaller card
+          paddingLeft: "60px",
         }}
       >
         {playlist.nickname}

@@ -91,60 +91,71 @@ const SideDrawer = ({ isVisible, onClose, onMouseEnter, onMouseLeave }) => {
             width: "80%",
             height: "90px",
             marginBottom: "260px",
+            marginTop: "50px",
           }}
         />
       </div>
 
-      {items.map((item, index) => (
-        <div
-          key={index}
-          onClick={() => handleItemClick(index)}
-          onMouseEnter={() => setHoveredItemIndex(index)}
-          onMouseLeave={() => setHoveredItemIndex(null)}
-          style={{
-            padding: "10px 20px",
-            cursor: "pointer",
-            width: "60%",
-            marginTop: "5px",
-            textAlign: "center",
-            position: "relative",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "10px",
-            transition: "all 0.3s ease",
-            borderRadius: "8px",
-            border:
-              hoveredItemIndex === index || focusedItemIndex === index
-                ? `2px solid ${colors.primary}`
-                : "none",
-          }}
-        >
-          <img
-            src={item.icon}
-            alt={item.name}
+      <div
+        style={{
+          marginBottom: "290px",
+          width: "100%",
+          height: "100%",
+        }}
+      >
+        {items.map((item, index) => (
+          <div
+            key={index}
+            onClick={() => handleItemClick(index)}
+            onMouseEnter={() => setHoveredItemIndex(index)}
+            onMouseLeave={() => setHoveredItemIndex(null)}
             style={{
-              width: "20px",
-              height: "20px",
-              filter:
+              padding: "10px 20px",
+              cursor: "pointer",
+              width: "80%",
+              marginTop: "5px",
+              textAlign: "center",
+              position: "relative",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "10px",
+              transition: "all 0.3s ease",
+              borderRadius: "8px",
+              border:
                 hoveredItemIndex === index || focusedItemIndex === index
-                  ? `brightness(0) saturate(100%) invert(43%) sepia(99%) saturate(2293%) hue-rotate(179deg) brightness(103%) contrast(98%)`
+                  ? `2px solid ${colors.primary}`
                   : "none",
             }}
-          />
-          <span
-            style={{
-              color:
-                hoveredItemIndex === index || focusedItemIndex === index
-                  ? colors.primary
-                  : "white",
-              transition: "color 0.3s ease",
-            }}
           >
-            {item.name}
-          </span>
-        </div>
-      ))}
+            <img
+              src={item.icon}
+              alt={item.name}
+              style={{
+                width: "20px",
+                height: "20px",
+                filter:
+                  hoveredItemIndex === index || focusedItemIndex === index
+                    ? `brightness(0) saturate(100%) invert(43%) sepia(99%) saturate(2293%) hue-rotate(179deg) brightness(103%) contrast(98%)`
+                    : "none",
+              }}
+            />
+            <span
+              style={{
+                color:
+                  hoveredItemIndex === index || focusedItemIndex === index
+                    ? colors.primary
+                    : "white",
+                transition: "color 0.3s ease",
+                marginTop: "11px",
+                fontSize: "1.5rem",
+              }}
+            >
+              {item.name}
+            </span>
+          </div>
+        ))}
+      </div>
 
       {/* Partial Drawer Icons for Closed State */}
       {!isVisible && (

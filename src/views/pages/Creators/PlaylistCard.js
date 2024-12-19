@@ -62,6 +62,7 @@ function PlaylistCard({ video, isFocused, onMouseOver, onClick }) {
           display: "flex",
           gap: "1vw",
           marginTop: "1vh",
+          marginBottom: "3vh",
           backgroundColor: isFocused ? colors.primary : "transparent",
         }}
       >
@@ -87,18 +88,28 @@ function PlaylistCard({ video, isFocused, onMouseOver, onClick }) {
             textOverflow: "ellipsis",
             display: "block",
             wordWrap: "break-word",
+            textAlign: "center",
           }}
         >
           {/* {playlist?.of_handle} */}
           <div
             style={{
-              opacity: 0.9,
-              fontSize: "1.4rem",
-              marginTop: "5px",
-              fontWeight: "bold",
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              height: "100%",
+              textAlign: "center",
             }}
           >
-            {playlist?.channel_name}
+            <div
+              style={{
+                opacity: 0.9,
+                fontSize: "1.4rem",
+                fontWeight: "bold",
+              }}
+            >
+              {playlist?.channel_name}
+            </div>
           </div>
         </div>
       </div>
