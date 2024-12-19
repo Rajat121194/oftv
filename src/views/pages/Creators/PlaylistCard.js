@@ -5,7 +5,7 @@ import ImageWithFallback from "../../components/Image";
 
 function PlaylistCard({ video, isFocused, onMouseOver, onClick }) {
   const CARD_WIDTH = window.innerWidth / 4;
-  const CARD_HEIGHT = CARD_WIDTH * 0.7;
+  const CARD_HEIGHT = CARD_WIDTH * 0.6;
 
   const playlist = video;
   const { is_favorite } = playlist;
@@ -24,8 +24,9 @@ function PlaylistCard({ video, isFocused, onMouseOver, onClick }) {
         padding: 5,
         borderRadius: 5,
         border: `2px solid ${isFocused ? colors.primary : "transparent"}`,
-        backgroundColor: isFocused ? colors.primary : "transparent",
+        backgroundColor: isFocused ? colors.primary : "#555",
         direction: "ltr",
+        margin: "1rem",
       }}
       onMouseOver={() => onMouseOver()}
       onClick={() => onClick(playlist)}
@@ -49,7 +50,7 @@ function PlaylistCard({ video, isFocused, onMouseOver, onClick }) {
         style={{
           width: "100%",
           height: "13vw",
-          border: "1px solid #777",
+          //border: "1px solid #777",
           // borderRadius: 20,
         }}
         alt="playlist"

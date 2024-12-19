@@ -53,6 +53,7 @@ function PlaylistCard({ video, isFocused, onMouseOver, onClick, style = {} }) {
             height: "100%",
             objectFit: "cover",
             border: "1px solid #777",
+            backgroundColor: isFocused ? colors.primary : "transparent",
             ...style?.thumbnailStyle,
           }}
           alt="playlist"
@@ -65,7 +66,7 @@ function PlaylistCard({ video, isFocused, onMouseOver, onClick, style = {} }) {
             position: "relative",
             display: "flex",
             flexDirection: "column",
-            backgroundColor: isFocused ? colors.primary : "transparent",
+            //backgroundColor: isFocused ? colors.primary : "transparent",
           }}
         >
           {/* Title and Creator */}

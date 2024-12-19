@@ -1,7 +1,10 @@
-import { FaHome, FaUser, FaSearch } from "react-icons/fa";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import logo from "../../assets/images/oftv-logo-white.png";
+import menuIcon from "../../assets/images/Menu_1_Deselected.png";
+import creators from "../../assets/images/Menu_2_Deselected.png";
+import search from "../../assets/images/Menu_0_Deselected.png";
+import { colors } from "../../constants";
 
 const SideDrawer = ({ isVisible, onClose, onMouseEnter, onMouseLeave }) => {
   const [focusedItemIndex, setFocusedItemIndex] = useState(0);
@@ -9,9 +12,9 @@ const SideDrawer = ({ isVisible, onClose, onMouseEnter, onMouseLeave }) => {
   const navigate = useNavigate();
 
   const items = [
-    { name: "Home", icon: <FaHome /> },
-    { name: "Creators", icon: <FaUser /> },
-    { name: "Search", icon: <FaSearch /> },
+    { name: "Home", icon: menuIcon },
+    { name: "Creators", icon: creators },
+    { name: "Search", icon: search },
   ];
 
   const handleNavigation = (selectedIndex) => {
@@ -48,9 +51,7 @@ const SideDrawer = ({ isVisible, onClose, onMouseEnter, onMouseLeave }) => {
           );
         } else if (e.key === "Enter") {
           handleNavigation(focusedItemIndex);
-        } else if (e.key === "Escape") {
-          onClose();
-        } else if (e.key === "ArrowRight") {
+        } else if (e.key === "Escape" || e.key === "ArrowRight") {
           onClose();
         }
       };
@@ -64,13 +65,15 @@ const SideDrawer = ({ isVisible, onClose, onMouseEnter, onMouseLeave }) => {
     <div
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
+      onClick={isVisible ? undefined : onClose} // Allow clicking on the partially visible drawer to open it
       style={{
         position: "fixed",
         top: "0",
-        left: isVisible ? "0" : "-280px",
+        left: isVisible ? "0" : "-240px", // Partially show 60px when closed
         width: "300px",
         height: "100%",
-        backgroundColor: "black",
+        backgroundColor: colors.menu,
+        opacity: 0.9,
         boxShadow: "2px 0 5px rgba(0,0,0,0.3)",
         display: "flex",
         flexDirection: "column",
@@ -80,20 +83,18 @@ const SideDrawer = ({ isVisible, onClose, onMouseEnter, onMouseLeave }) => {
         zIndex: 1000,
       }}
     >
-      {/* Logo for branding */}
-      <div style={{ padding: "20px" }}>
+      <div>
         <img
           src={logo}
           alt="Logo"
           style={{
             width: "80%",
-            height: "auto",
-            marginTop: "50%",
+            height: "90px",
+            marginBottom: "260px",
           }}
         />
       </div>
 
-      {/* Navigation items */}
       {items.map((item, index) => (
         <div
           key={index}
@@ -102,68 +103,87 @@ const SideDrawer = ({ isVisible, onClose, onMouseEnter, onMouseLeave }) => {
           onMouseLeave={() => setHoveredItemIndex(null)}
           style={{
             padding: "10px 20px",
-            backgroundColor:
-              hoveredItemIndex === index
-                ? "darkgrey"
-                : focusedItemIndex === index
-                ? "grey"
-                : "rgba(0, 0, 0, 0.1)",
             cursor: "pointer",
             width: "60%",
+            marginTop: "5px",
             textAlign: "center",
             position: "relative",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             gap: "10px",
-            transition: "background-color 0.3s ease",
+            transition: "all 0.3s ease",
+            borderRadius: "8px",
+            border:
+              hoveredItemIndex === index || focusedItemIndex === index
+                ? `2px solid ${colors.primary}`
+                : "none",
           }}
         >
-          <span style={{ fontSize: "20px" }}>{item.icon}</span>{" "}
-          {/* Render icon here */}
-          <span>{item.name}</span>
+          <img
+            src={item.icon}
+            alt={item.name}
+            style={{
+              width: "20px",
+              height: "20px",
+              filter:
+                hoveredItemIndex === index || focusedItemIndex === index
+                  ? `brightness(0) saturate(100%) invert(43%) sepia(99%) saturate(2293%) hue-rotate(179deg) brightness(103%) contrast(98%)`
+                  : "none",
+            }}
+          />
+          <span
+            style={{
+              color:
+                hoveredItemIndex === index || focusedItemIndex === index
+                  ? colors.primary
+                  : "white",
+              transition: "color 0.3s ease",
+            }}
+          >
+            {item.name}
+          </span>
         </div>
       ))}
 
+      {/* Partial Drawer Icons for Closed State */}
       {!isVisible && (
         <div
           style={{
             position: "absolute",
-            top: "0",
-            left: "280px",
+            top: "-20px",
+            left: "240px",
             height: "100%",
-            width: "50px",
-            backgroundColor: "rgba(29, 26, 26, 0.3)",
+            width: "60px",
+            backgroundColor: colors.menu,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            marginTop: "10px",
+            // marginBottom: "20px",
+            gap: "20px",
             cursor: "pointer",
             zIndex: 999,
           }}
           onClick={onClose}
         >
-          {/* Icons for the visible part */}
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              height: "100%",
-              gap: "20px",
-            }}
-          >
-            {items.map((item, index) => (
-              <div
-                key={index}
-                style={{
-                  color: "white",
-                  cursor: "pointer",
-                  fontSize: "20px",
-                }}
-                onClick={() => handleItemClick(index)}
-              >
-                <span style={{ fontSize: "20px" }}>{item.icon}</span>{" "}
-              </div>
-            ))}
-          </div>
+          {items.map((item, index) => (
+            <img
+              key={index}
+              src={item.icon}
+              alt={item.name}
+              style={{
+                width: "30px",
+                height: "30px",
+                filter:
+                  hoveredItemIndex === index
+                    ? `brightness(0) saturate(100%) invert(43%) sepia(99%) saturate(2293%) hue-rotate(179deg) brightness(103%) contrast(98%)`
+                    : "none",
+                cursor: "pointer",
+              }}
+            />
+          ))}
         </div>
       )}
     </div>

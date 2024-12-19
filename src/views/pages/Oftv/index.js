@@ -239,8 +239,8 @@ function Oftv() {
     } else if (action === keyEvents.ArrowLeft) {
       // If on the first item in a row, open the side drawer
       if (activeIndex === 0) {
-        setPrimaryMenu("SideDrawer");
         setIsDrawerVisible(true);
+        setPrimaryMenu("SideDrawer");
       }
 
       // Move to the previous item in the row (if possible)
@@ -349,8 +349,8 @@ function Oftv() {
   const handleSliderKeyDown = (action) => {
     if (action === keyEvents.ArrowLeft) {
       if (activeSlideIndex === 0) {
-        setPrimaryMenu("SideDrawer");
         setIsDrawerVisible(true);
+        setPrimaryMenu("SideDrawer");
       }
       setActiveSlideIndex(activeSlideIndexRef.current - 1);
     } else if (action === keyEvents.ArrowRight) {
@@ -373,6 +373,10 @@ function Oftv() {
         handleHeaderKeyDown(action);
       } else if (primaryMenu === "Popup") {
         handlePopupKeyDown(action);
+      }
+
+      if (primaryMenu === "SideDrawer") {
+        handleDrawerSelect(action);
       }
 
       // Call handleSliderKeyDown if slider is focused
@@ -410,12 +414,9 @@ function Oftv() {
     if (episode && episode.playlist_id) {
       navigate("/episodes", { state: { playlist: episode } });
     } else {
-      // console.log("Selected episode:", episode, index);
-      // setSelectedEpisode(episode);
-      // setPrimaryMenu("Popup");
-      navigate("/video-player", {
-        state: { item: episode?.unique_id },
-      });
+      console.log("Selected episode:", episode, index);
+      setSelectedEpisode(episode);
+      setPrimaryMenu("Popup");
     }
   };
   console.log("focused item ", focusedItemIndex);

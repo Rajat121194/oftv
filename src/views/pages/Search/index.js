@@ -502,13 +502,13 @@ const Search = () => {
           }}
         />
 
-        <h2 style={{ marginLeft: "4rem" }}>Creators {genres.length}</h2>
+        <h2 style={{ marginLeft: "7rem" }}>Creators {genres.length}</h2>
         <div
           ref={containerRef}
           style={{
             display: "flex",
             overflowX: "auto",
-            padding: "10px",
+            padding: "20px",
             whiteSpace: "nowrap",
             gap: "1rem",
           }}
@@ -532,7 +532,7 @@ const Search = () => {
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
         />
-        <h3 style={{ marginLeft: "4rem" }}>Search Results {videos.length}</h3>
+        <h3 style={{ marginLeft: "7rem" }}>Search Results {videos.length}</h3>
       </div>
 
       <div
@@ -543,7 +543,7 @@ const Search = () => {
           justifyContent: "center",
           overflowY: "scroll",
           padding: "10px",
-          marginTop: "100px",
+          marginTop: "10px",
           height: "calc(100vh - 550px)",
         }}
       >

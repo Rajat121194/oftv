@@ -75,8 +75,8 @@ function Creators() {
       });
     } else if (action === keyEvents.ArrowLeft) {
       if (currentIndex === 0) {
-        setPrimaryMenu("Drawer");
         setIsDrawerVisible(true);
+        setPrimaryMenu("Drawer");
       } else if (currentIndex > 0) {
         const prevIndex = currentIndex - 1;
         setSelectedCategory(genres[prevIndex]?.name);
@@ -127,8 +127,8 @@ function Creators() {
           (currentRow - 1) * videosPerRow + (videosPerRow - 1)
         );
       } else if (currentCol === 0) {
-        setPrimaryMenu("Drawer");
         setIsDrawerVisible(true);
+        setPrimaryMenu("Drawer");
       }
     } else if (action === keyEvents.Enter) {
       const selectedVideo = videosRef.current[focusedVideoIndexRef.current];
@@ -247,7 +247,12 @@ function Creators() {
           />
         </div>
       </div>
-      <div>
+      <div
+        style={{
+          backgroundColor: "#555",
+          paddingTop: "10px",
+        }}
+      >
         <h3 style={{ marginLeft: "3rem" }}>Categories</h3>
         <div
           ref={containerRef}
@@ -271,8 +276,11 @@ function Creators() {
                     : "none",
                 fontWeight: selectedCategory === genre.name ? "bold" : "normal",
                 color: selectedCategory === genre.name ? "black" : "white",
-                backgroundColor: selectedCategory === genre.name ? "white" : "",
+                color: selectedCategory === genre.name ? "white" : "white",
+                backgroundColor:
+                  selectedCategory === genre.name ? colors.primary : "",
                 borderRadius: "10%",
+                outline: "none",
               }}
               onClick={() => {
                 setSelectedCategory(genre?.name);

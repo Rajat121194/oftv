@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { colors } from "../../constants";
 import logoImage from "../../assets/images/oftv-logo-white.png"; // Assuming you have a logo image in your assets folder
 
@@ -9,9 +9,15 @@ function SearchInput({
   onSubmit,
   onClick,
 }) {
+  const [inputValue, setInputValue] = useState("");
+
   const handleSubmit = (e) => {
     e.preventDefault();
     onSubmit(inputRef.current.value);
+  };
+
+  const handleChange = (e) => {
+    setInputValue(e.target.value); // Track the input value
   };
 
   // Focus the input if it should be focused
@@ -27,32 +33,31 @@ function SearchInput({
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-        // gap: "1vw",
       }}
     >
-      {/* <IoMdClose
-        size={clearSearchFocused ? 28 : 22}
-        color={clearSearchFocused ? colors.primary : "#fff"}
-        onClick={() => onClick(1)}
-      /> */}
-
       <form
         onSubmit={handleSubmit}
         style={{ display: "flex", alignItems: "center" }}
       >
         <input
           ref={inputRef}
+          value={inputValue} // Controlled input
+          onChange={handleChange} // Update state on input change
           style={{
-            backgroundColor: "#000",
-            borderRadius: 20,
+            backgroundColor: "#555",
+            borderRadius: 10,
             color: "#fff",
-            width: "80vw",
+            width: "70vw",
             height: 50,
-            paddingLeft: 20,
+            paddingLeft: 80,
             paddingRight: 20,
             fontSize: "2vw",
-            marginTop: "30px",
-            border: isFocused ? `2px solid ${colors.primary}` : "none", // Highlight the input when focused
+            border: `2px solid ${
+              isFocused || inputValue.length > 0
+                ? colors.primary // Highlight the border with primary color
+                : "transparent"
+            }`, // Apply transparent border when no input or focus
+            marginTop: "-30px",
           }}
           placeholder="Search.."
         />

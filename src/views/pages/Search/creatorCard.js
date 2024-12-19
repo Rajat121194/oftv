@@ -23,7 +23,8 @@ function CreatorCard({ video, isFocused, onMouseOver, onClick, style = {} }) {
           display: "inline-block",
           flex: "0 0 auto",
           position: "relative",
-          padding: 5,
+          padding: -2,
+          marginLeft: 50,
           borderRadius: "50%", // Make the card circular
           border: `2px solid ${isFocused ? colors.primary : "transparent"}`,
           direction: "ltr",

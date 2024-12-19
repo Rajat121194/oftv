@@ -67,9 +67,11 @@ const Row = ({
         {/* Heading */}
         <div
           style={{
-            textAlign: "right",
-            width: "100px",
-            paddingBottom: "5px",
+            textAlign: "left",
+            width: "150px",
+            // paddingBottom: "5px",
+            marginTop: "1.5vh",
+            paddingLeft: "100px",
             fontWeight: "bold",
             fontSize: "1.2em",
             color: isFocused ? "#fff" : "#ccc",
@@ -83,9 +85,10 @@ const Row = ({
           ref={rowRef}
           style={{
             display: "flex",
-            marginTop: "1vh",
+            marginTop: "-0.1vh",
             overflowX: "auto",
             whiteSpace: "nowrap",
+            borderRadius: "20px",
             padding: "10px 0 10px 100px",
             direction: "ltr",
           }}
@@ -107,6 +110,8 @@ const Row = ({
                     isFocused && activeIndex === index
                       ? `2px solid ${colors.primary}`
                       : "none",
+                  borderRadius: "25px",
+                  overflow: "hidden",
                 }}
               />
             ))
