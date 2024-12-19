@@ -8,6 +8,7 @@ function SearchInput({
   clearSearchFocused,
   onSubmit,
   onClick,
+  primaryMenu,
 }) {
   const [inputValue, setInputValue] = useState("");
 
@@ -41,34 +42,37 @@ function SearchInput({
       >
         <input
           ref={inputRef}
-          value={inputValue} // Controlled input
-          onChange={handleChange} // Update state on input change
+          value={inputValue}
+          onChange={handleChange}
           style={{
             backgroundColor: "#555",
             borderRadius: 10,
             color: "#fff",
             width: "70vw",
-            height: 50,
+            height: 40,
             paddingLeft: 80,
             paddingRight: 20,
             fontSize: "2vw",
             border: `2px solid ${
-              isFocused || inputValue.length > 0
-                ? colors.primary // Highlight the border with primary color
+              (isFocused && primaryMenu === "Search") || inputValue.length > 0
+                ? colors.primary
                 : "transparent"
-            }`, // Apply transparent border when no input or focus
-            marginTop: "-30px",
+            }`,
           }}
           placeholder="Search.."
+          placeholderStyle={{
+            color: "white",
+          }}
         />
+
         {/* Logo container */}
         <div style={{ marginLeft: "10px" }}>
           <img
             src={logoImage}
             alt="Logo"
             style={{
-              width: "200px",
-              height: "100px",
+              width: "100px",
+              height: "50px",
               cursor: "pointer",
             }}
           />

@@ -335,8 +335,8 @@ const Search = () => {
       });
     } else if (action === keyEvents.ArrowLeft) {
       if (currentIndex === 0) {
-        setIsDrawerVisible(true);
         setPrimaryMenu("Drawer");
+        setIsDrawerVisible(true);
       } else if (currentIndex > 0) {
         const prevIndex = currentIndex - 1;
         setSelectedCategory(genres[prevIndex]?.nickname);
@@ -383,8 +383,8 @@ const Search = () => {
       focusedVideoIndexRef.current >= 0
     ) {
       if (focusedVideoIndexRef.current === 0 || colIndex === 0) {
-        setIsDrawerVisible(true);
         setPrimaryMenu("Drawer");
+        setIsDrawerVisible(true);
       } else {
         const newIndex = focusedVideoIndexRef.current - 1;
         setFocusedVideoIndex(newIndex);
@@ -482,69 +482,149 @@ const Search = () => {
   };
 
   return (
-    <div>
-      <div
-        style={{
-          position: "sticky",
-          top: 0,
-          zIndex: 10,
-          width: "100%",
-        }}
-      >
-        <Header isFocused={primaryMenu === "Header"} />
+    // <div>
+    //   <div
+    //     style={{
+    //       position: "sticky",
+    //       top: "5px",
+    //       zIndex: 10,
+    //       width: "100%",
+    //     }}
+    //   >
+    //     {/* <Header isFocused={primaryMenu === "Header"} /> */}
 
-        <SearchInput
-          inputRef={searchInputRef}
-          isFocused={primaryMenu === "Search"}
-          onSubmit={handleSubmit}
-          onClick={() => {
-            setPrimaryMenu("Search");
-          }}
-        />
+    //     <SearchInput
+    //       inputRef={searchInputRef}
+    //       isFocused={primaryMenu === "Search"}
+    //       onSubmit={handleSubmit}
+    //       onClick={() => {
+    //         setPrimaryMenu("Search");
+    //       }}
+    //     />
 
-        <h2 style={{ marginLeft: "7rem" }}>Creators {genres.length}</h2>
+    //     <h2 style={{ marginLeft: "7rem" }}>Creators {genres.length}</h2>
+    //     <div
+    //       ref={containerRef}
+    //       style={{
+    //         display: "flex",
+    //         overflowX: "auto",
+    //         // padding: "20px",
+    //         marginLeft: "1rem",
+    //         whiteSpace: "nowrap",
+    //         gap: "0",
+    //       }}
+    //     >
+    //       {genres.map((genre, index) => (
+    //         <CreatorCard
+    //           key={`${index}+${genre.id}`}
+    //           video={genre}
+    //           isFocused={selectedCategory === genre.nickname}
+    //           onClick={() => {
+    //             setSelectedCategory(genre.nickname);
+    //             getEpisodes(genre);
+    //           }}
+    //         />
+    //       ))}
+    //     </div>
+    //     <SideDrawer
+    //       isVisible={isDrawerVisible}
+    //       onClose={handleCloseDrawer}
+    //       items={["Item 1", "Item 2", "Item 3"]}
+    //       onMouseEnter={handleMouseEnter}
+    //       onMouseLeave={handleMouseLeave}
+    //     />
+    //     <h3 style={{ marginLeft: "7rem" }}>Search Results {videos.length}</h3>
+    //   </div>
+
+    //   <div
+    //     ref={scrollRefVideos}
+    //     style={{
+    //       display: "flex",
+    //       flexWrap: "wrap",
+    //       justifyContent: "center",
+    //       overflowY: "scroll",
+    //       padding: "10px",
+    //       marginTop: "10px",
+    //       height: "calc(100vh - 550px)",
+    //     }}
+    //   >
+    //     {videos.map((video, index) => (
+    //       <PlaylistCard
+    //         key={`${index}+${video.unique_id}`}
+    //         isFocused={focusedVideoIndex === index}
+    //         video={video}
+    //         onClick={() => {
+    //           gotoVideoPlayer(video.unique_id);
+    //         }}
+    //       />
+    //     ))}
+    //   </div>
+    // </div>
+    <div style={{ display: "flex", flexDirection: "column", height: "100vh" }}>
+      {/* Top Section */}
+      <div style={{ height: "50vh" }}>
         <div
-          ref={containerRef}
           style={{
-            display: "flex",
-            overflowX: "auto",
-            padding: "20px",
-            whiteSpace: "nowrap",
-            gap: "1rem",
+            padding: "10px",
+            zIndex: 10,
+            width: "90vw",
           }}
         >
-          {genres.map((genre, index) => (
-            <CreatorCard
-              key={`${index}+${genre.id}`}
-              video={genre}
-              isFocused={selectedCategory === genre.nickname}
+          <div style={{ marginLeft: "3rem" }}>
+            <SearchInput
+              inputRef={searchInputRef}
+              isFocused={primaryMenu === "Search"}
+              onSubmit={handleSubmit}
+              primaryMenu={primaryMenu}
               onClick={() => {
-                setSelectedCategory(genre.nickname);
-                getEpisodes(genre);
+                setPrimaryMenu("Search");
               }}
             />
-          ))}
+          </div>
+          <SideDrawer
+            isVisible={isDrawerVisible}
+            onClose={handleCloseDrawer}
+            items={["Item 1", "Item 2", "Item 3"]}
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={handleMouseLeave}
+          />
+          <h2 style={{ marginLeft: "7rem" }}>Creators {genres.length}</h2>
+          <div
+            ref={containerRef}
+            style={{
+              display: "flex",
+              flexDirection: "row",
+              overflow: "hidden",
+              marginLeft: "4rem",
+              gap: "1rem", // Adds space between items
+              height: "auto", // Automatically adjusts height based on content
+            }}
+          >
+            {genres.map((genre, index) => (
+              <CreatorCard
+                key={`${index}+${genre.id}`}
+                video={genre}
+                primaryMenu={primaryMenu}
+                isFocused={selectedCategory === genre.nickname}
+                onClick={() => {
+                  setSelectedCategory(genre.nickname);
+                  getEpisodes(genre);
+                }}
+              />
+            ))}
+          </div>
         </div>
-        <SideDrawer
-          isVisible={isDrawerVisible}
-          onClose={handleCloseDrawer}
-          items={["Item 1", "Item 2", "Item 3"]}
-          onMouseEnter={handleMouseEnter}
-          onMouseLeave={handleMouseLeave}
-        />
-        <h3 style={{ marginLeft: "7rem" }}>Search Results {videos.length}</h3>
       </div>
-
+      <h2 style={{ marginLeft: "7rem" }}>Search Results {videos.length}</h2>
+      {/* Video Section */}
       <div
         ref={scrollRefVideos}
         style={{
-          display: "flex",
-          flexWrap: "wrap",
-          justifyContent: "center",
-          overflowY: "scroll",
+          flex: 1, // This will take up the remaining height
+          overflowY: "auto",
           padding: "10px",
           marginTop: "10px",
-          height: "calc(100vh - 550px)",
+          height: "50vh",
         }}
       >
         {videos.map((video, index) => (
@@ -555,6 +635,7 @@ const Search = () => {
             onClick={() => {
               gotoVideoPlayer(video.unique_id);
             }}
+            primaryMenu={primaryMenu}
           />
         ))}
       </div>

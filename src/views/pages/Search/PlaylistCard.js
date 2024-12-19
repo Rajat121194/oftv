@@ -3,7 +3,14 @@ import { MdFavorite } from "react-icons/md";
 import { colors } from "../../../constants";
 import ImageWithFallback from "../../components/Image";
 
-function PlaylistCard({ video, isFocused, onMouseOver, onClick, style = {} }) {
+function PlaylistCard({
+  video,
+  isFocused,
+  onMouseOver,
+  onClick,
+  style = {},
+  primaryMenu,
+}) {
   const CARD_WIDTH = window.innerWidth / 5;
   const CARD_HEIGHT = CARD_WIDTH * 0.6;
 
@@ -24,7 +31,9 @@ function PlaylistCard({ video, isFocused, onMouseOver, onClick, style = {} }) {
         margin: "1rem",
         paddingBottom: "4rem",
         borderRadius: 5,
-        border: `0.5rem solid ${isFocused ? colors.primary : "transparent"}`,
+        border: `0.5rem solid ${
+          isFocused && primaryMenu === "Videos" ? colors.primary : "transparent"
+        }`,
         direction: "ltr",
         ...style,
       }}

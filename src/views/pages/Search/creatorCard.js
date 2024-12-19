@@ -3,7 +3,14 @@ import { MdFavorite } from "react-icons/md";
 import { colors } from "../../../constants";
 import ImageWithFallback from "../../components/Image";
 
-function CreatorCard({ video, isFocused, onMouseOver, onClick, style = {} }) {
+function CreatorCard({
+  video,
+  isFocused,
+  onMouseOver,
+  onClick,
+  style = {},
+  primaryMenu,
+}) {
   const CARD_WIDTH = window.innerWidth / 8; // Further reduce width for an even smaller circle
   const CARD_HEIGHT = CARD_WIDTH; // Keep height the same as width for square shape
   const radius = CARD_WIDTH / 10; // Adjust radius proportionally
@@ -26,7 +33,11 @@ function CreatorCard({ video, isFocused, onMouseOver, onClick, style = {} }) {
           padding: -2,
           marginLeft: 50,
           borderRadius: "50%", // Make the card circular
-          border: `2px solid ${isFocused ? colors.primary : "transparent"}`,
+          border: `2px solid ${
+            isFocused && primaryMenu === "Category"
+              ? colors.primary
+              : "transparent"
+          }`,
           direction: "ltr",
           ...style,
         }}

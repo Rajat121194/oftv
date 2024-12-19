@@ -232,15 +232,15 @@ function Oftv() {
     } else if (action === keyEvents.ArrowDown) {
       // Move down if we're not at the bottom of the list
       if (focusedItemIndex === 0) {
-        setFocusedItemIndex(focusedItemIndex + 1); // Move down when first item is focused
+        setFocusedItemIndex(focusedItemIndex + 1);
       } else if (focusedItemIndex < videos?.length - 1) {
-        setFocusedItemIndex(focusedItemIndex + 1); // Move down
+        setFocusedItemIndex(focusedItemIndex + 1);
       }
     } else if (action === keyEvents.ArrowLeft) {
       // If on the first item in a row, open the side drawer
       if (activeIndex === 0) {
-        setIsDrawerVisible(true);
         setPrimaryMenu("SideDrawer");
+        setIsDrawerVisible(true);
       }
 
       // Move to the previous item in the row (if possible)
@@ -320,11 +320,6 @@ function Oftv() {
     setPrimaryMenu("Videos");
   };
 
-  const handleDrawerSelect = (index) => {
-    console.log("Drawer item selected:", index);
-    handleCloseDrawer();
-  };
-
   // useEffect(() => {
   //   const handleKeyDown = (e) => {
   //     const action = getKeyEvent(e);
@@ -349,8 +344,8 @@ function Oftv() {
   const handleSliderKeyDown = (action) => {
     if (action === keyEvents.ArrowLeft) {
       if (activeSlideIndex === 0) {
-        setIsDrawerVisible(true);
         setPrimaryMenu("SideDrawer");
+        setIsDrawerVisible(true);
       }
       setActiveSlideIndex(activeSlideIndexRef.current - 1);
     } else if (action === keyEvents.ArrowRight) {
@@ -373,10 +368,6 @@ function Oftv() {
         handleHeaderKeyDown(action);
       } else if (primaryMenu === "Popup") {
         handlePopupKeyDown(action);
-      }
-
-      if (primaryMenu === "SideDrawer") {
-        handleDrawerSelect(action);
       }
 
       // Call handleSliderKeyDown if slider is focused
@@ -414,9 +405,12 @@ function Oftv() {
     if (episode && episode.playlist_id) {
       navigate("/episodes", { state: { playlist: episode } });
     } else {
-      console.log("Selected episode:", episode, index);
-      setSelectedEpisode(episode);
-      setPrimaryMenu("Popup");
+      // console.log("Selected episode:", episode, index);
+      // setSelectedEpisode(episode);
+      // setPrimaryMenu("Popup");
+      navigate("/video-player", {
+        state: { item: episode?.unique_id },
+      });
     }
   };
   console.log("focused item ", focusedItemIndex);
@@ -459,7 +453,7 @@ function Oftv() {
         isVisible={isDrawerVisible}
         onClose={handleCloseDrawer}
         items={["Item 1", "Item 2", "Item 3"]}
-        onSelect={handleDrawerSelect}
+        // onSelect={handleDrawerSelect}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
       />

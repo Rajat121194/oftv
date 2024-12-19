@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import VideoCard from "../../components/VideoCard";
 import VideoActionPopup from "../../components/VideoActionPopup";
@@ -61,18 +61,14 @@ function Episodes() {
           setFocusedVideoIndex(focusedVideoIndex + 1);
         }
       } else if (action === keyEvents.ArrowDown) {
-        // Move to the next row if possible
-        const nextRowStart = focusedVideoIndex + 4; // Adjust this based on the number of columns
+        const nextRowStart = focusedVideoIndex + 4;
         if (nextRowStart < episodes?.length) {
           setFocusedVideoIndex(nextRowStart);
         }
       } else if (action === keyEvents.ArrowUp) {
-        // Move up to the previous row if possible
-        const prevRowStart = focusedVideoIndex - 4; // Adjust this based on the number of columns
+        const prevRowStart = focusedVideoIndex - 4;
         if (prevRowStart >= 0) {
           setFocusedVideoIndex(prevRowStart);
-        } else {
-          setPrimaryMenu("Header"); // When reaching the first video, go to header
         }
       } else if (action === keyEvents.Enter) {
         // setPrimaryMenu("Popup");
@@ -132,9 +128,11 @@ function Episodes() {
     return () => document.removeEventListener("keydown", keyEventListener);
   }, [focusedVideoIndex, primaryMenu, popupIndex, episodes, navigate]);
 
-  const fetchEpisodes = async () => {
+  const fetchEpisodes = useCallback(async () => {
     try {
-      if (!playlist && !oftv_handle) {
+      // Guard clause to return early if conditions aren't met
+      if (!oftv_handle) {
+        console.log("Oftv handle is missing.");
         return;
       }
 
@@ -148,15 +146,19 @@ function Episodes() {
       const data = await response.json();
       const episodes = data?.data?.creator_playlist?.items;
 
-      setEpisodes(episodes);
+      if (episodes) {
+        setEpisodes(episodes);
+      } else {
+        console.log("No episodes found.");
+      }
     } catch (error) {
-      console.log("Error fetching episodes:", error);
+      console.error("Error fetching episodes:", error);
     }
-  };
+  }, [oftv_handle]);
 
   useEffect(() => {
     fetchEpisodes();
-  }, []);
+  }, [fetchEpisodes]);
 
   const handlePlay = (episode, index) => {
     // setSelectedEpisode(episode);
@@ -198,7 +200,7 @@ function Episodes() {
 
   return (
     <div style={{ padding: "20px" }}>
-      <Header heading="Episodes" isFocused={primaryMenu === "Header"} />
+      {/* <Header heading="Episodes" isFocused={primaryMenu === "Header"} /> */}
       {/* Playlist Header */}
       <div
         style={{
@@ -219,7 +221,7 @@ function Episodes() {
             position: "absolute",
             bottom: 0,
             background: "rgba(0, 0, 0, 0.6)",
-            width: "100%",
+            width: "90%",
             padding: "20px",
             borderRadius: "0 0 12px 12px",
           }}

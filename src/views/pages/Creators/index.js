@@ -41,7 +41,7 @@ function Creators() {
   useEffect(() => {
     const getPlaylists = async (selectedCategory) => {
       try {
-        const apiUrl = `https://api.of.tv/v0/pages/creators/?genre=${selectedCategory}`;
+        const apiUrl = `https://api.of.tv/v0/pages/creators/?genre=${selectedCategory}&q=${searchQuery}`;
         const response = await fetch(apiUrl);
 
         if (!response.ok) {
@@ -60,9 +60,15 @@ function Creators() {
     }
   }, [selectedCategory]);
 
+  const handleSearch = (action, currentIndex) => {
+    if (action === keyEvents.ArrowDown) {
+      setPrimaryMenu("Category");
+    }
+  };
+
   const handleCategoryNavigation = (action, currentIndex) => {
     if (action === keyEvents.ArrowUp) {
-      setPrimaryMenu("Header"); // Focus on Header
+      setPrimaryMenu("Search");
     } else if (
       action === keyEvents.ArrowRight &&
       currentIndex < genres.length - 1
@@ -75,8 +81,8 @@ function Creators() {
       });
     } else if (action === keyEvents.ArrowLeft) {
       if (currentIndex === 0) {
-        setIsDrawerVisible(true);
         setPrimaryMenu("Drawer");
+        setIsDrawerVisible(true);
       } else if (currentIndex > 0) {
         const prevIndex = currentIndex - 1;
         setSelectedCategory(genres[prevIndex]?.name);
@@ -92,52 +98,66 @@ function Creators() {
   };
 
   const handleVideoNavigation = (action) => {
-    const videosPerRow = Math.floor(window.innerWidth / CARD_WIDTH);
+    const container = scrollRefVideos.current;
+    const videosPerRow = Math.floor(container.offsetWidth / CARD_WIDTH);
     const totalVideos = videosRef.current.length;
-    const totalRows = Math.ceil(totalVideos / videosPerRow);
-    const currentRow = Math.floor(focusedVideoIndexRef.current / videosPerRow);
-    const currentCol = focusedVideoIndexRef.current % videosPerRow;
+    const totalRows = Math.ceil(totalVideos / 3);
+    const currentIndex = focusedVideoIndexRef.current;
+    const currentRow = Math.floor(currentIndex / 3);
+    const currentCol = currentIndex % 3;
+
+    let nextIndex = currentIndex;
 
     if (action === keyEvents.ArrowUp) {
       if (currentRow > 0) {
-        setFocusedVideoIndex(focusedVideoIndexRef.current - videosPerRow);
+        const prevRowStart = (currentRow - 1) * 3;
+        nextIndex = prevRowStart + currentCol;
+
+        // Ensure the next index is within bounds
+        if (nextIndex >= totalVideos) {
+          nextIndex = totalVideos - 1;
+        }
       } else {
         setPrimaryMenu("Category");
+        return;
       }
     } else if (action === keyEvents.ArrowDown) {
       if (currentRow < totalRows - 1) {
-        setFocusedVideoIndex(
-          Math.min(focusedVideoIndexRef.current + videosPerRow, totalVideos - 1)
-        );
-      }
-    } else if (action === keyEvents.ArrowRight) {
-      if (
-        currentCol < videosPerRow - 1 &&
-        focusedVideoIndexRef.current < totalVideos - 1
-      ) {
-        setFocusedVideoIndex(focusedVideoIndexRef.current + 1);
-      } else if (currentRow < totalRows - 1) {
-        setFocusedVideoIndex((currentRow + 1) * videosPerRow);
+        const nextRowStart = (currentRow + 1) * 3;
+        nextIndex = nextRowStart + currentCol;
+
+        // Ensure the next index is within bounds
+        if (nextIndex >= totalVideos) {
+          nextIndex = totalVideos - 1;
+        }
       }
     } else if (action === keyEvents.ArrowLeft) {
-      if (currentCol > 0) {
-        setFocusedVideoIndex(focusedVideoIndexRef.current - 1);
-      } else if (currentRow > 0) {
-        setFocusedVideoIndex(
-          (currentRow - 1) * videosPerRow + (videosPerRow - 1)
-        );
-      } else if (currentCol === 0) {
-        setIsDrawerVisible(true);
+      if (currentIndex > 0) {
+        nextIndex = currentIndex - 1;
+      } else {
         setPrimaryMenu("Drawer");
+        setIsDrawerVisible(true);
+        return;
+      }
+    } else if (action === keyEvents.ArrowRight) {
+      if (currentIndex < totalVideos - 1) {
+        nextIndex = currentIndex + 1;
       }
     } else if (action === keyEvents.Enter) {
-      const selectedVideo = videosRef.current[focusedVideoIndexRef.current];
+      const selectedVideo = videosRef.current[currentIndex];
       navigate("/episodes", { state: { playlist: selectedVideo } });
+      return;
+    } else if (action === keyEvents.Back) {
+      navigate(-1);
+      return;
     }
 
-    const container = scrollRefVideos.current;
+    // Update the focused video index
+    setFocusedVideoIndex(nextIndex);
+
+    // Ensure scrolling to the focused element
     setTimeout(() => {
-      const videoElement = container?.children[focusedVideoIndexRef.current];
+      const videoElement = container?.children[nextIndex];
       if (videoElement) {
         videoElement.scrollIntoView({
           behavior: "smooth",
@@ -165,6 +185,8 @@ function Creators() {
         handleCategoryNavigation(action, currentIndex);
       } else if (primaryMenuRef.current === "Videos") {
         handleVideoNavigation(action);
+      } else if (primaryMenuRef.current === "Search") {
+        handleSearch(action);
       }
     };
 
@@ -235,8 +257,10 @@ function Creators() {
   return (
     <div>
       <div style={{ display: "flex" }}>
-        <Header isFocused={primaryMenu === "Header"} />
-        <div style={{ marginLeft: "3rem" }}>
+        {/* <Header isFocused={primaryMenu === "Header"} /> */}
+        <div
+          style={{ marginLeft: "5rem", position: "relative", top: "0.5rem" }}
+        >
           <SearchInput
             inputRef={searchInputRef}
             isFocused={primaryMenu === "Search"}
@@ -250,18 +274,21 @@ function Creators() {
       <div
         style={{
           backgroundColor: "#555",
-          paddingTop: "10px",
         }}
       >
-        <h3 style={{ marginLeft: "3rem" }}>Categories</h3>
+        <h3 style={{ marginLeft: "4rem", position: "relative", top: "0.6rem" }}>
+          Categories
+        </h3>
         <div
           ref={containerRef}
           style={{
             display: "flex",
             overflowX: "auto",
-            padding: "10px",
+            alignContent: "center",
+            paddingBottom: "15px",
             whiteSpace: "nowrap",
             justifyContent: "space-around",
+            marginLeft: "4rem",
           }}
         >
           {genres.map((genre, index) => (
