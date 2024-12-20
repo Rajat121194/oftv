@@ -238,15 +238,25 @@ function Episodes() {
               }}
             />
             <div>
-              <h1 style={{ margin: 0, fontSize: "24px" }}>{channel_name}</h1>
-              <p style={{ margin: 0, opacity: 0.8 }}>{nickname}</p>
+              <h1 style={{ margin: 0, fontSize: "1.2vw", fontWeight: "bold" }}>
+                {channel_name}
+              </h1>
+              <p
+                style={{
+                  margin: 0,
+                  opacity: 0.8,
+                  fontSize: "1.2vw",
+                }}
+              >
+                {nickname}
+              </p>
             </div>
           </div>
         </div>
       </div>
 
       {/* Playlist Description */}
-      <p style={{ fontSize: "16px", lineHeight: "1.6" }}>
+      <p style={{ fontSize: "1vw", fontWeight: "bold", lineHeight: "1.6" }}>
         {channel_description}
       </p>
 

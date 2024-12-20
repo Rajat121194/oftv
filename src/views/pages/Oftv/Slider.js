@@ -1,218 +1,45 @@
-// import React from "react";
-// import "./Slider.css"; // Assuming you'll add styles here
-
-// const Slider = ({ slides, activeSlideIndex, onSlideChange }) => {
-//   const handleNext = () => {
-//     onSlideChange((prev) => (prev + 1) % slides.length);
-//   };
-
-//   const handlePrev = () => {
-//     onSlideChange((prev) => (prev - 1 + slides.length) % slides.length);
-//   };
-
-//   const goToSlide = (index) => {
-//     onSlideChange(index);
-//   };
-
-//   return (
-//     <div className="slider-container">
-//       <div
-//         className="slides-wrapper"
-//         style={{
-//           transform: `translateX(-${activeSlideIndex * 100}%)`,
-//           transition: "transform 0.3s ease-in-out", // Smooth transition
-//         }}
-//       >
-//         {slides &&
-//           slides.map((slide, index) => (
-//             <div
-//               className={`slide ${index === activeSlideIndex ? "active" : ""}`}
-//               key={`${index}${slide?.unique_id}`}
-//             >
-//               <img
-//                 src={slide?.thumbnail[1080]}
-//                 alt={slide.title}
-//                 className="slide-image"
-//               />
-//               <div className="slide-content">
-//                 <h2>{slide.title}</h2>
-//                 <p>{slide.description}</p>
-//                 <button
-//                   className="play-button "
-//                   style={{ display: "flex", justifyContent: "flex-start" }}
-//                 >
-//                   Play
-//                 </button>
-//               </div>
-//             </div>
-//           ))}
-//       </div>
-
-//       <button className="arrow left" onClick={handlePrev}>
-//         &#10094;
-//       </button>
-//       <button className="arrow right" onClick={handleNext}>
-//         &#10095;
-//       </button>
-
-//       <div className="dots">
-//         {slides &&
-//           slides.map((_, index) => (
-//             <span
-//               key={`${index}${_?.unique_id}`}
-//               className={`dot ${index === activeSlideIndex ? "active" : ""}`}
-//               onClick={() => goToSlide(index)}
-//             ></span>
-//           ))}
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default Slider;
-// js
-// import React, { useEffect, useState, useRef } from "react";
-// import "./Slider.css"; // Assuming you'll add styles here
-
-// const Slider = ({ slides, activeSlideIndex, onSlideChange, primaryMenu }) => {
-//   const [videoLoaded, setVideoLoaded] = useState(false);
-//   const videoRef = useRef(null);
-
-//   // Function to handle video playback after delay
-//   useEffect(() => {
-//     if (activeSlideIndex !== null && primaryMenu === "Slider") {
-//       // Reset video state when the slide changes
-//       setVideoLoaded(false);
-
-//       const timer = setTimeout(() => {
-//         setVideoLoaded(true);
-//       }, 1000); // Delay of 1 second before video starts
-
-//       return () => clearTimeout(timer);
-//     } else {
-//       setVideoLoaded(false); // Stop video loading if not in "Slider" mode
-//     }
-//   }, [activeSlideIndex, primaryMenu]);
-
-//   // Stop the video when the slide changes or becomes inactive
-//   useEffect(() => {
-//     if (videoRef.current && primaryMenu !== "Slider") {
-//       videoRef.current.pause();
-//       videoRef.current.currentTime = 0; // Reset video to the start
-//     }
-//   }, [activeSlideIndex, primaryMenu]);
-
-//   const handleNext = () => {
-//     onSlideChange((prev) => (prev + 1) % slides.length);
-//   };
-
-//   const handlePrev = () => {
-//     onSlideChange((prev) => (prev - 1 + slides.length) % slides.length);
-//   };
-
-//   const goToSlide = (index) => {
-//     onSlideChange(index);
-//   };
-
-//   return (
-//     <div className="slider-container">
-//       <div
-//         className="slides-wrapper"
-//         style={{
-//           transform: `translateX(-${activeSlideIndex * 100}%)`,
-//           transition: "transform 0.3s ease-in-out", // Smooth transition
-//         }}
-//       >
-//         {slides &&
-//           slides.map((slide, index) => (
-//             <div
-//               className={`slide ${index === activeSlideIndex ? "active" : ""}`}
-//               key={`${index}${slide?.unique_id}`}
-//             >
-//               {/* Only show the video if primaryMenu is "Slider" and video is loaded */}
-//               {primaryMenu === "Slider" &&
-//               videoLoaded &&
-//               slide?.preview?.mp4 ? (
-//                 <video
-//                   ref={videoRef}
-//                   className="slide-video"
-//                   controls
-//                   autoPlay
-//                   loop
-//                   muted
-//                   key={slide?.unique_id}
-//                 >
-//                   <source src={slide?.preview?.mp4} type="video/mp4" />
-//                 </video>
-//               ) : (
-//                 <img
-//                   src={slide?.thumbnail[1080]}
-//                   alt={slide.title}
-//                   className="slide-image"
-//                 />
-//               )}
-//               <div className="slide-content">
-//                 <h2>{slide.title}</h2>
-//                 <p>{slide.description}</p>
-//                 <button className="play-button">Play</button>
-//               </div>
-//             </div>
-//           ))}
-//       </div>
-
-//       <button className="arrow left" onClick={handlePrev}>
-//         &#10094;
-//       </button>
-//       <button className="arrow right" onClick={handleNext}>
-//         &#10095;
-//       </button>
-
-//       <div className="dots">
-//         {slides &&
-//           slides.map((_, index) => (
-//             <span
-//               key={`${index}${_?.unique_id}`}
-//               className={`dot ${index === activeSlideIndex ? "active" : ""}`}
-//               onClick={() => goToSlide(index)}
-//             ></span>
-//           ))}
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default Slider;
 import React, { useEffect, useState, useRef } from "react";
-import "./Slider.css"; // Assuming you'll add styles here
 import { FaPlay } from "react-icons/fa";
+import "./Slider.css";
+import { useNavigate } from "react-router-dom";
 
-const Slider = ({ slides, activeSlideIndex, onSlideChange, primaryMenu }) => {
+const Slider = ({
+  slides,
+  activeSlideIndex,
+  onSlideChange,
+  primaryMenu,
+  onClick,
+}) => {
   const [videoLoaded, setVideoLoaded] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const videoRef = useRef(null);
-
-  // Function to handle video playback after delay
+  const navigate = useNavigate();
   useEffect(() => {
     if (activeSlideIndex !== null && primaryMenu === "Slider") {
-      // Reset video state when the slide changes
       setVideoLoaded(false);
 
       const timer = setTimeout(() => {
         setVideoLoaded(true);
-      }, 6000); // Delay of 1 second before video starts
+      }, 6000);
 
       return () => clearTimeout(timer);
     } else {
-      setVideoLoaded(false); // Stop video loading if not in "Slider" mode
+      setVideoLoaded(false);
     }
   }, [activeSlideIndex, primaryMenu]);
 
-  // Stop the video when the slide changes or becomes inactive
   useEffect(() => {
     if (videoRef.current && primaryMenu !== "Slider") {
       videoRef.current.pause();
-      videoRef.current.currentTime = 0; // Reset video to the start
+      videoRef.current.currentTime = 0;
     }
   }, [activeSlideIndex, primaryMenu]);
+
+  useEffect(() => {
+    if (slides && slides.length > 0) {
+      setIsLoading(false);
+    }
+  }, [slides]);
 
   const handleNext = () => {
     onSlideChange((prev) => (prev + 1) % slides.length);
@@ -223,67 +50,114 @@ const Slider = ({ slides, activeSlideIndex, onSlideChange, primaryMenu }) => {
   };
 
   const goToSlide = (index) => {
-    onSlideChange(index);
+    // onSlideChange(index);
+  };
+
+  useEffect(() => {
+    if (!isLoading) {
+      const event = new KeyboardEvent("keydown", {
+        key: "ArrowUp",
+        code: "ArrowUp",
+        keyCode: 38,
+        bubbles: true,
+      });
+      document.dispatchEvent(event);
+    }
+  }, [isLoading]);
+
+  // Spinner loader component
+  const Loader = () => (
+    <div className="loader">
+      <div className="spinner"></div>
+    </div>
+  );
+
+  const playVideo = (unique_id) => {
+    navigate("/video-player", {
+      state: { item: unique_id },
+    });
   };
 
   return (
     <div className="slider-container">
-      <div
-        className="slides-wrapper"
-        style={{
-          transform: `translateX(-${activeSlideIndex * 100}%)`,
-          transition: "transform 0.3s ease-in-out", // Smooth transition
-        }}
-      >
-        {slides &&
-          slides.map((slide, index) => (
-            <div
-              className={`slide ${index === activeSlideIndex ? "active" : ""}`}
-              key={`${index}${slide?.unique_id}`}
-            >
-              {/* Only show the video if primaryMenu is "Slider" and video is loaded */}
-              {primaryMenu === "Slider" &&
-              videoLoaded &&
-              slide?.preview?.mp4 ? (
-                <video
-                  ref={videoRef}
-                  className="slide-video"
-                  autoPlay
-                  loop
-                  muted
-                  key={slide?.unique_id}
-                >
-                  <source src={slide?.preview?.mp4} type="video/mp4" />
-                </video>
-              ) : (
-                <img
-                  src={slide?.thumbnail[1080]}
-                  alt={slide.title}
-                  className="slide-image"
-                />
-              )}
-              <div className="slide-content">
-                <h2>{slide.title}</h2>
-                <p>{slide.description}</p>
-                {/* <button className="play-button">Play</button> */}
-                <button className="play-button">
-                  <FaPlay className="play-icon" />
-                  <span
-                    className="play-text"
+      {isLoading ? (
+        <Loader />
+      ) : (
+        <div
+          className="slides-wrapper"
+          style={{
+            transform: `translateX(-${activeSlideIndex * 100}%)`,
+            transition: "transform 0.3s ease-in-out",
+          }}
+        >
+          {slides &&
+            slides.map((slide, index) => (
+              <div
+                style={{ backgroundColor: "black" }}
+                className={`slide ${
+                  index === activeSlideIndex ? "active" : ""
+                }`}
+                key={`${index}${slide?.unique_id}`}
+              >
+                {primaryMenu === "Slider" &&
+                videoLoaded &&
+                slide?.preview?.mp4 ? (
+                  <video
+                    ref={videoRef}
+                    className="slide-video video-js vjs-default-skin"
+                    autoPlay
+                    loop
+                    src={slide?.preview?.mp4}
+                    muted
+                    key={slide?.unique_id}
+                  >
+                    {/* <source src={slide?.preview?.mp4} type="video/mp4" /> */}
+                  </video>
+                ) : (
+                  <img
+                    src={slide?.thumbnail[1080]}
+                    alt={slide.title}
+                    className="slide-image"
+                  />
+                )}
+
+                <div className="slide-content">
+                  <h2>{slide.title}</h2>
+                  <p
                     style={{
-                      border:
-                        primaryMenu === "PlayButton" && activeSlideIndex
-                          ? "2px solid white"
-                          : "",
+                      width: "65vw",
+                      fontSize: "1.2vw",
+                      fontWeight: "bold",
                     }}
                   >
-                    Play
-                  </span>
-                </button>
+                    {slide.description}
+                  </p>
+                  <button
+                    className="play-button"
+                    onClick={() => {
+                      playVideo(slide?.unique_id);
+                    }}
+                  >
+                    <FaPlay className="play-icon" />
+                    <span
+                      className="play-text"
+                      style={{
+                        fontSize: "1.2vw",
+                        fontWeight: "bold",
+                        border:
+                          primaryMenu === "PlayButton" && activeSlideIndex
+                            ? "2px solid white"
+                            : "",
+                      }}
+                    >
+                      Play
+                    </span>
+                  </button>
+                </div>
               </div>
-            </div>
-          ))}
-      </div>
+            ))}
+        </div>
+      )}
 
       <div className="dots">
         {slides &&

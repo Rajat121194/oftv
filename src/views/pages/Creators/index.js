@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import useStateRef from "react-usestateref";
-import SearchInput from "../../components/SearchInput";
+import SearchInput from "./SearchInput";
 import Header from "../../components/Header";
 import PlaylistCard from "./PlaylistCard";
 import { colors } from "../../../constants";
@@ -69,6 +69,7 @@ function Creators() {
   const handleCategoryNavigation = (action, currentIndex) => {
     if (action === keyEvents.ArrowUp) {
       setPrimaryMenu("Search");
+      handleSearch(action, currentIndex);
     } else if (
       action === keyEvents.ArrowRight &&
       currentIndex < genres.length - 1
@@ -167,7 +168,7 @@ function Creators() {
       }
     }, 100);
   };
-
+  console.log("primaryy menuu is ..", primaryMenu);
   useEffect(() => {
     const handleKeyDown = (e) => {
       const action = getKeyEvent(e);
@@ -186,6 +187,7 @@ function Creators() {
       } else if (primaryMenuRef.current === "Videos") {
         handleVideoNavigation(action);
       } else if (primaryMenuRef.current === "Search") {
+        setPrimaryMenu("Search");
         handleSearch(action);
       }
     };
@@ -289,9 +291,9 @@ function Creators() {
           backgroundColor: "#555",
         }}
       >
-        <h3 style={{ marginLeft: "4rem", position: "relative", top: "0.6rem" }}>
+        <h2 style={{ marginLeft: "4rem", position: "relative", top: "0.6rem" }}>
           Categories
-        </h3>
+        </h2>
         <div
           ref={containerRef}
           style={{
@@ -310,13 +312,15 @@ function Creators() {
               style={{
                 padding: "10px 20px",
                 cursor: "pointer",
+                fontSize: "1.2vw",
+
                 borderBottom:
                   selectedCategory === genre.name
                     ? `2px solid ${colors.primary}`
                     : "none",
                 fontWeight: selectedCategory === genre.name ? "bold" : "normal",
                 color: selectedCategory === genre.name ? "black" : "white",
-                color: selectedCategory === genre.name ? "white" : "white",
+
                 backgroundColor:
                   selectedCategory === genre.name ? colors.primary : "",
                 borderRadius: "10%",

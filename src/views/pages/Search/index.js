@@ -560,7 +560,7 @@ const Search = () => {
     //   }
     // }
   };
-
+  console.log("primary menu ....", primaryMenu);
   return (
     // <div>
     //   <div

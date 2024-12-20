@@ -226,6 +226,13 @@ function Oftv() {
       if (focusedItemIndex <= 0) {
         setPrimaryMenu("Slider");
         setActiveSlideIndex(0);
+        const event = new KeyboardEvent("keydown", {
+          key: "ArrowUp",
+          code: "ArrowUp",
+          keyCode: 38,
+          bubbles: true,
+        });
+        document.dispatchEvent(event);
       }
       if (focusedItemIndex > 0) {
         setFocusedItemIndex(focusedItemIndex - 1);
@@ -401,7 +408,7 @@ function Oftv() {
       // Call handleSliderKeyDown if slider is focused
       if (primaryMenu === "Slider") {
         handleSliderKeyDown(action);
-        ensureSliderIsVisible(); // Ensure slider is visible in viewport
+        ensureSliderIsVisible();
       }
 
       // handleScrollToFocusedItem();
@@ -414,19 +421,17 @@ function Oftv() {
   }, [primaryMenu, focusedItemIndex, activeIndex, activeSlideIndex]);
 
   const ensureSliderIsVisible = () => {
-    const sliderContainer = document.querySelector(".slider-container"); // Adjust the selector based on your actual element
+    const sliderContainer = document.querySelector(".slider-container");
     if (sliderContainer) {
       const rect = sliderContainer.getBoundingClientRect();
       const isVisible = rect.top >= 0 && rect.bottom <= window.innerHeight;
       if (!isVisible) {
-        // sliderContainer.scrollIntoView({
-        //   behavior: "smooth",
-        //   block: "center",
-        // });
+        sliderContainer.scrollIntoView({
+          block: "start",
+        });
       }
     }
   };
-
   const handlePlayEpisode = (episode, index) => {
     console.log("episodeis .....", episode);
 

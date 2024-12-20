@@ -72,7 +72,8 @@ function VideoCard({ video, isFocused, onMouseOver, onClick }) {
         <div
           className="wrap-text"
           style={{
-            fontSize: "18px",
+            fontSize: "1.2vw",
+            fontWeight: "bold",
             maxHeight: "3em",
             lineHeight: "1.5em",
             overflow: "hidden",
@@ -85,7 +86,8 @@ function VideoCard({ video, isFocused, onMouseOver, onClick }) {
           <div
             style={{
               opacity: 0.9,
-              fontSize: "16px",
+              fontSize: "1.2vw",
+              fontWeight: "bold",
               marginTop: "5px",
             }}
           >

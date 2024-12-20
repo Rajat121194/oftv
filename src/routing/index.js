@@ -8,6 +8,7 @@ import Creators from "../views/pages/Creators";
 import Episodes from "../views/pages/Episodes";
 import Search from "../views/pages/Search";
 import SplashScreen from "../views/pages/splash";
+
 function Routing() {
   return (
     <MemoryRouter>

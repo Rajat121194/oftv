@@ -84,9 +84,9 @@ function PlaylistCard({
               <h2
                 style={{
                   margin: 0,
-                  fontSize: "1.2rem",
+                  fontSize: "1.2vw",
                   fontWeight: "bold",
-                  color: isFocused ? "white" : "initial",
+                  color: isFocused ? "white" : "#777",
                   padding: "0.2rem",
                 }}
               >
@@ -94,7 +94,8 @@ function PlaylistCard({
               </h2>
               <span
                 style={{
-                  fontSize: "0.9rem",
+                  fontSize: "1.2vw",
+                  fontWeight: "bold",
                   color: isFocused ? "white" : "#777",
                 }}
               >
@@ -105,7 +106,8 @@ function PlaylistCard({
             <span
               style={{
                 alignSelf: "center",
-                fontSize: "0.9rem",
+                fontSize: "1.2vw",
+                fontWeight: "bold",
                 color: isFocused ? "white" : "#777",
                 marginRight: "0.5rem",
               }}

@@ -4,6 +4,9 @@ import useStateRef from "react-usestateref";
 import replayIcon from "../../../assets/images/button-replay-black.png";
 import { FaStepForward, FaStepBackward } from "react-icons/fa";
 import playIcon from "../../../assets/images/button-play-white.png";
+import Back from "../../../assets/images/back.png";
+import Next from "../../../assets/images/next.png";
+import Pause from "../../../assets/images/pause.png";
 import { getKeyEvent, keyEvents } from "../../../utils/keyEvents";
 import Row from "./Row";
 import { colors } from "../../../constants";
@@ -486,7 +489,7 @@ function VideoPlayer() {
                   primaryMenu === "Prev" ? `${colors.primary}` : "",
               }}
             >
-              <FaStepBackward />
+              <img src={Back} style={{ width: 30, height: 30 }} alt="Play" />
             </button>
 
             {/* Play/Pause Button */}
@@ -503,7 +506,13 @@ function VideoPlayer() {
               }}
             >
               {isPlaying ? (
-                <span style={{ fontSize: 40 }}>⏸</span>
+                <span style={{ fontSize: 40 }}>
+                  <img
+                    src={Pause}
+                    style={{ width: 30, height: 30 }}
+                    alt="Play"
+                  />
+                </span>
               ) : (
                 <img
                   src={playIcon}
@@ -527,7 +536,7 @@ function VideoPlayer() {
                   primaryMenu === "Next" ? `${colors.primary}` : "",
               }}
             >
-              <FaStepForward />
+              <img src={Next} style={{ width: 30, height: 30 }} alt="Play" />
             </button>
           </div>
 

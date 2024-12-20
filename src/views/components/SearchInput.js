@@ -21,12 +21,14 @@ function SearchInput({
     setInputValue(e.target.value); // Track the input value
   };
 
-  // Focus the input if it should be focused
+  // Focus or blur the input based on `primaryMenu`
   useEffect(() => {
-    if (isFocused) {
-      inputRef.current?.focus(); // Ensure the input gets focused
+    if (primaryMenu === "Search") {
+      inputRef.current?.focus();
+    } else {
+      inputRef.current?.blur();
     }
-  }, [isFocused]);
+  }, [primaryMenu]);
 
   return (
     <div
@@ -54,15 +56,17 @@ function SearchInput({
             paddingRight: 20,
             fontSize: "2vw",
             border: `2px solid ${
-              (isFocused && primaryMenu === "Search") || inputValue.length > 0
+              primaryMenu === "Search" || inputValue.length > 0
                 ? colors.primary
                 : "transparent"
             }`,
+            cursor: primaryMenu === "Search" ? "text" : "default",
           }}
           placeholder="Search.."
           placeholderStyle={{
             color: "white",
           }}
+          disabled={primaryMenu !== "Search"}
         />
 
         {/* Logo container */}

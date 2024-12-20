@@ -78,7 +78,7 @@ function CreatorCard({
           gap: "1vw",
           marginTop: "1vh",
           justifyContent: "center",
-          fontSize: "14px", // Reduced font size for the smaller card
+          fontSize: "1.2vw", // Reduced font size for the smaller card
           paddingLeft: "60px",
         }}
       >

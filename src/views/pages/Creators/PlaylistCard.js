@@ -104,7 +104,7 @@ function PlaylistCard({ video, isFocused, onMouseOver, onClick }) {
             <div
               style={{
                 opacity: 0.9,
-                fontSize: "1.4rem",
+                fontSize: "1.2vw",
                 fontWeight: "bold",
               }}
             >

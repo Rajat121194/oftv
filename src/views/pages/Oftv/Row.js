@@ -72,8 +72,8 @@ const Row = ({
             // paddingBottom: "5px",
             marginTop: "1.5vh",
             paddingLeft: "100px",
+            fontSize: "1.2vw",
             fontWeight: "bold",
-            fontSize: "1.2em",
             color: isFocused ? "#fff" : "#ccc",
           }}
         >
