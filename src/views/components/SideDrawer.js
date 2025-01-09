@@ -188,20 +188,31 @@ const SideDrawer = ({ isVisible, onClose, onMouseEnter, onMouseLeave }) => {
           onClick={onClose}
         >
           {items.map((item, index) => (
-            <img
-              key={index}
-              src={item.icon}
-              alt={item.name}
+            <div
               style={{
-                width: "30px",
-                height: "30px",
-                filter:
-                  hoveredItemIndex === index
-                    ? `brightness(0) saturate(100%) invert(43%) sepia(99%) saturate(2293%) hue-rotate(179deg) brightness(103%) contrast(98%)`
+                border:
+                  hoveredItemIndex === index || focusedItemIndex === index
+                    ? `2px solid white`
                     : "none",
-                cursor: "pointer",
+                padding: "5px",
+                borderRadius: "10px",
               }}
-            />
+            >
+              <img
+                key={index}
+                src={item.icon}
+                alt={item.name}
+                style={{
+                  width: "30px",
+                  height: "30px",
+                  filter:
+                    hoveredItemIndex === index
+                      ? `brightness(0) saturate(100%) invert(43%) sepia(99%) saturate(2293%) hue-rotate(179deg) brightness(103%) contrast(98%)`
+                      : "none",
+                  cursor: "pointer",
+                }}
+              />
+            </div>
           ))}
         </div>
       )}
