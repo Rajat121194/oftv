@@ -18,3 +18,14 @@ code {
 .btn {
   cursor: pointer;
 }
+html,
+body {
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+::-webkit-scrollbar {
+  display: none;
+}

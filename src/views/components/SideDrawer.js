@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import logo from "../../assets/images/oftv-logo-white.png";
@@ -12,21 +13,21 @@ const SideDrawer = ({ isVisible, onClose, onMouseEnter, onMouseLeave }) => {
   const navigate = useNavigate();
 
   const items = [
+    { name: "Search", icon: search },
     { name: "Home", icon: menuIcon },
     { name: "Creators", icon: creators },
-    { name: "Search", icon: search },
   ];
 
   const handleNavigation = (selectedIndex) => {
     switch (selectedIndex) {
       case 0:
-        navigate("/home");
+        navigate("/search");
         break;
       case 1:
-        navigate("/creators");
+        navigate("/home");
         break;
       case 2:
-        navigate("/search");
+        navigate("/creators");
         break;
       default:
         console.log("Invalid selection");
@@ -37,6 +38,12 @@ const SideDrawer = ({ isVisible, onClose, onMouseEnter, onMouseLeave }) => {
     setFocusedItemIndex(index);
     handleNavigation(index);
   };
+
+  useEffect(() => {
+    const selectedItem = items[focusedItemIndex].name;
+    window.offtvDataStore = window.offtvDataStore || {};
+    window.offtvDataStore.currentPageName = selectedItem;
+  }, [focusedItemIndex, items]);
 
   useEffect(() => {
     if (isVisible) {
@@ -51,6 +58,7 @@ const SideDrawer = ({ isVisible, onClose, onMouseEnter, onMouseLeave }) => {
           );
         } else if (e.key === "Enter") {
           handleNavigation(focusedItemIndex);
+          // onClose();
         } else if (e.key === "Escape" || e.key === "ArrowRight") {
           onClose();
         }

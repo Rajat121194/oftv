@@ -45,7 +45,7 @@ const Row = ({
     if (isFocused && rowRef.current && rowRef.current.children[activeIndex]) {
       rowRef.current.children[activeIndex].scrollIntoView({
         // behavior: "smooth",
-        inline: "center",
+        inline: "start",
       });
     }
   }, [activeIndex, isFocused]);
@@ -91,6 +91,7 @@ const Row = ({
             borderRadius: "20px",
             padding: "10px 0 10px 100px",
             direction: "ltr",
+            marginLeft: "100px",
           }}
         >
           {data.length > 0 ? (

@@ -16,6 +16,7 @@ function VideoCard({ video, isFocused, onMouseOver, onClick }) {
         overflowY: "hidden",
         width: `${CARD_WIDTH}px`,
         height: `${CARD_HEIGHT}px`,
+
         display: "inline-block",
         flex: "0 0 auto",
         position: "relative",

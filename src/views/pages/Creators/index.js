@@ -1,14 +1,16 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import useStateRef from "react-usestateref";
 import SearchInput from "./SearchInput";
-import Header from "../../components/Header";
+// import Header from "../../components/Header";
 import PlaylistCard from "./PlaylistCard";
 import { colors } from "../../../constants";
 import NoResults from "../../components/NoResults";
 import scrollToPosition from "../../../utils/scrollToPosition";
 import { getKeyEvent, keyEvents } from "../../../utils/keyEvents";
-import SideDrawer from "../../components/SideDrawer";
+// import SideDrawer from "../../components/SideDrawer";
+import { useDrawer } from "../../../context/DrawerContext";
 const SCROLL_THRESHOLD = 0.8;
 
 function Creators() {
@@ -21,44 +23,49 @@ function Creators() {
   const [videos, setVideos, videosRef] = useStateRef([]);
   const [genres, setGenres, genresRef] = useStateRef([]);
   const [selectedCategory, setSelectedCategory] = useState("");
+  const [currentSelectedCategory, setCurrentSelectedCategory] = useState("");
+
   const [primaryMenu, setPrimaryMenu, primaryMenuRef] = useStateRef("Videos");
   const [focusedVideoIndex, setFocusedVideoIndex, focusedVideoIndexRef] =
     useStateRef(0);
-  const [isDrawerVisible, setIsDrawerVisible] = useState(false);
+  const [focusedCategory, setFocusedCategory, focusedCategoryRef] =
+    useStateRef("");
+  const { isDrawerVisible, setIsDrawerVisible } = useDrawer();
   const [searchQuery, setSearchQuery] = useState("");
   const containerRef = useRef(null);
   const scrollRefVideos = useRef(null);
   const searchInputRef = useRef(null);
+
   useEffect(() => {
     // Load genres
     const creators = window.offtvDataStore?.creators?.data;
     setGenres(creators?.genres || []);
     if (creators?.genres?.length) {
+      setFocusedCategory(creators.genres[0]?.name);
       setSelectedCategory(creators.genres[0]?.name);
     }
   }, []);
 
-  useEffect(() => {
-    const getPlaylists = async (selectedCategory) => {
-      try {
-        const apiUrl = `https://api.of.tv/v0/pages/creators/?genre=${selectedCategory}&q=${searchQuery}`;
-        const response = await fetch(apiUrl);
+  const getPlaylists = async (selectedCategory) => {
+    try {
+      const apiUrl = `https://api.of.tv/v0/pages/creators/?genre=${selectedCategory}&q=${searchQuery}`;
+      const response = await fetch(apiUrl);
 
-        if (!response.ok) {
-          throw new Error(`Failed to fetch playlists: ${response.statusText}`);
-        }
-
-        const data = await response.json();
-        setVideos(data.data.creators);
-      } catch (error) {
-        console.error("Error fetching playlists:", error.message);
+      if (!response.ok) {
+        throw new Error(`Failed to fetch playlists: ${response.statusText}`);
       }
-    };
 
-    if (selectedCategory) {
-      getPlaylists(selectedCategory);
+      const data = await response.json();
+      setVideos(data.data.creators);
+    } catch (error) {
+      console.error("Error fetching playlists:", error.message);
     }
-  }, [selectedCategory]);
+  };
+  useEffect(() => {
+    // if (selectedCategory) {
+    getPlaylists(selectedCategory);
+    // }
+  }, []);
 
   const handleSearch = (action, currentIndex) => {
     if (action === keyEvents.ArrowDown) {
@@ -75,6 +82,7 @@ function Creators() {
       currentIndex < genres.length - 1
     ) {
       const nextIndex = currentIndex + 1;
+      setFocusedCategory(genres[nextIndex]?.name);
       setSelectedCategory(genres[nextIndex]?.name);
       containerRef.current.children[nextIndex]?.scrollIntoView({
         behavior: "smooth",
@@ -82,10 +90,11 @@ function Creators() {
       });
     } else if (action === keyEvents.ArrowLeft) {
       if (currentIndex === 0) {
-        setPrimaryMenu("Drawer");
+        // setPrimaryMenu("Drawer");
         setIsDrawerVisible(true);
       } else if (currentIndex > 0) {
         const prevIndex = currentIndex - 1;
+        setFocusedCategory(genres[prevIndex]?.name);
         setSelectedCategory(genres[prevIndex]?.name);
         containerRef.current.children[prevIndex]?.scrollIntoView({
           behavior: "smooth",
@@ -95,6 +104,10 @@ function Creators() {
     } else if (action === keyEvents.ArrowDown) {
       setPrimaryMenu("Videos");
       setFocusedVideoIndex(0);
+    } else if (action === keyEvents.Enter) {
+      setSelectedCategory(focusedCategory);
+      setCurrentSelectedCategory(focusedCategory);
+      getPlaylists(focusedCategory);
     }
   };
 
@@ -136,7 +149,7 @@ function Creators() {
       if (currentIndex > 0) {
         nextIndex = currentIndex - 1;
       } else {
-        setPrimaryMenu("Drawer");
+        // setPrimaryMenu("Drawer");
         setIsDrawerVisible(true);
         return;
       }
@@ -248,23 +261,23 @@ function Creators() {
     });
   };
 
-  const handleCloseDrawer = () => {
-    setIsDrawerVisible(false);
-    setPrimaryMenu("Videos");
-  };
+  // const handleCloseDrawer = () => {
+  //   setIsDrawerVisible(false);
+  //   setPrimaryMenu("Videos");
+  // };
 
-  const handleDrawerSelect = (index) => {
-    console.log("Drawer item selected:", index);
-    handleCloseDrawer();
-  };
+  // const handleDrawerSelect = (index) => {
+  //   console.log("Drawer item selected:", index);
+  //   handleCloseDrawer();
+  // };
 
-  const handleMouseEnter = () => {
-    setIsDrawerVisible(true);
-  };
+  // const handleMouseEnter = () => {
+  //   setIsDrawerVisible(true);
+  // };
 
-  const handleMouseLeave = () => {
-    setIsDrawerVisible(false);
-  };
+  // const handleMouseLeave = () => {
+  //   setIsDrawerVisible(false);
+  // };
   const handleSubmit = (value) => {
     console.log("dataaa", value);
     setSearchQuery(value);
@@ -303,10 +316,11 @@ function Creators() {
             paddingBottom: "15px",
             whiteSpace: "nowrap",
             justifyContent: "space-around",
+            gap: 20,
             marginLeft: "4rem",
           }}
         >
-          {genres.map((genre, index) => (
+          {/* {genres.map((genre, index) => (
             <div
               key={index}
               style={{
@@ -332,6 +346,46 @@ function Creators() {
             >
               {genre.name}
             </div>
+          ))} */}
+          {genres.map((genre, index) => (
+            <div
+              key={index}
+              style={{
+                padding: "10px 20px",
+                cursor: "pointer",
+                fontSize: "1.2vw",
+
+                borderBottom:
+                  selectedCategory === genre.name
+                    ? `2px solid ${colors.primary}`
+                    : "none",
+                fontWeight: selectedCategory === genre.name ? "bold" : "normal",
+
+                backgroundColor:
+                  focusedCategory === genre.name
+                    ? colors.primary
+                    : currentSelectedCategory === genre.name
+                    ? "white"
+                    : "grey",
+
+                color:
+                  focusedCategory === genre.name
+                    ? "white"
+                    : selectedCategory === genre.name
+                    ? "black"
+                    : "black",
+
+                borderRadius: "10%",
+                outline: "none",
+              }}
+              onClick={() => {
+                setSelectedCategory(genre?.name);
+                setFocusedCategory(genre?.name);
+                setCurrentSelectedCategory(genre?.name);
+              }}
+            >
+              {genre.name}
+            </div>
           ))}
         </div>
       </div>
@@ -346,14 +400,14 @@ function Creators() {
         }}
       >
         {" "}
-        <SideDrawer
+        {/* <SideDrawer
           isVisible={isDrawerVisible}
           onClose={handleCloseDrawer}
           items={["Item 1", "Item 2", "Item 3"]}
           onSelect={handleDrawerSelect}
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
-        />
+        /> */}
         {videos.map((video, index) => (
           <PlaylistCard
             key={video.playlist_id}

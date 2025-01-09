@@ -36,17 +36,17 @@ const Slider = ({
   }, [activeSlideIndex, primaryMenu]);
 
   useEffect(() => {
-    if (slides && slides.length > 0) {
+    if (slides && slides?.length > 0) {
       setIsLoading(false);
     }
   }, [slides]);
 
   const handleNext = () => {
-    onSlideChange((prev) => (prev + 1) % slides.length);
+    onSlideChange((prev) => (prev + 1) % slides?.length);
   };
 
   const handlePrev = () => {
-    onSlideChange((prev) => (prev - 1 + slides.length) % slides.length);
+    onSlideChange((prev) => (prev - 1 + slides?.length) % slides?.length);
   };
 
   const goToSlide = (index) => {
@@ -116,13 +116,13 @@ const Slider = ({
                 ) : (
                   <img
                     src={slide?.thumbnail[1080]}
-                    alt={slide.title}
+                    alt={slide?.title}
                     className="slide-image"
                   />
                 )}
 
                 <div className="slide-content">
-                  <h2>{slide.title}</h2>
+                  <h2>{slide?.title}</h2>
                   <p
                     style={{
                       width: "65vw",
@@ -130,7 +130,7 @@ const Slider = ({
                       fontWeight: "bold",
                     }}
                   >
-                    {slide.description}
+                    {slide?.description}
                   </p>
                   <button
                     className="play-button"

@@ -1,14 +1,16 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import Header from "../../components/Header";
+// import Header from "../../components/Header";
 import { useNavigate } from "react-router-dom";
 import useStateRef from "react-usestateref";
-import toggleFavorite from "../../../utils/toggleFavorite";
-import checkFavorites from "../../../utils/checkFavorites";
-import NoResults from "../../components/NoResults";
+// import toggleFavorite from "../../../utils/toggleFavorite";
+// import checkFavorites from "../../../utils/checkFavorites";
+// import NoResults from "../../components/NoResults";
 import { getKeyEvent, keyEvents } from "../../../utils/keyEvents";
-import VideoActionPopup from "../../components/VideoActionPopup";
+// import VideoActionPopup from "../../components/VideoActionPopup";
 import Row from "./Row";
-import SideDrawer from "../../components/SideDrawer";
+// import SideDrawer from "../../components/SideDrawer";
+import { useDrawer } from "../../../context/DrawerContext";
 import Slider from "./Slider";
 const OFFSET = 30;
 
@@ -32,7 +34,7 @@ function Oftv() {
   const navigate = useNavigate();
 
   const scrollRefItems = useRef();
-  const [isDrawerVisible, setIsDrawerVisible] = useState(false);
+  const { isDrawerVisible, setIsDrawerVisible } = useDrawer();
   // Add startRangeRef and endRangeRef for pagination
   const startRangeRef = useRef(0);
   const endRangeRef = useRef(OFFSET);
@@ -74,7 +76,7 @@ function Oftv() {
       }
 
       const data = await response.json();
-      const heroSlider = data.data.hero_slider;
+      const heroSlider = data?.data?.hero_slider;
       const allData = data?.data?.swimlanes;
 
       console.log("AllData:", allData);
@@ -249,7 +251,7 @@ function Oftv() {
     } else if (action === keyEvents.ArrowLeft) {
       // If on the first item in a row, open the side drawer
       if (activeIndex === 0) {
-        setPrimaryMenu("SideDrawer");
+        // setPrimaryMenu("SideDrawer");
         setIsDrawerVisible(true);
       }
 
@@ -325,10 +327,10 @@ function Oftv() {
       });
     }
   };
-  const handleCloseDrawer = () => {
-    setIsDrawerVisible(false);
-    setPrimaryMenu("Videos");
-  };
+  // const handleCloseDrawer = () => {
+  //   setIsDrawerVisible(false);
+  //   setPrimaryMenu("Videos");
+  // };
 
   // useEffect(() => {
   //   const handleKeyDown = (e) => {
@@ -351,27 +353,27 @@ function Oftv() {
   //   };
   // }, [primaryMenu, focusedItemIndex, activeIndex]);
 
-  const handlePlaybuttonKey = (action) => {
-    // if (primaryMenu === "PlayButton") {
-    //   if (action === keyEvents.ArrowRight) {
-    //     setActiveSlideIndex(activeSlideIndexRef.current - 1);
-    //   }
-    //   if (action === keyEvents.ArrowLeft) {
-    //     setPrimaryMenu("SideDrawer");
-    //     setIsDrawerVisible(true);
-    //   }
-    //   if (action === keyEvents.Enter) {
-    //     navigate("/video-player", {
-    //       state: { item: sliderList[activeSlideIndex]?.unique_id },
-    //     });
-    //   }
-    // }
-  };
+  // const handlePlaybuttonKey = (action) => {
+  // if (primaryMenu === "PlayButton") {
+  //   if (action === keyEvents.ArrowRight) {
+  //     setActiveSlideIndex(activeSlideIndexRef.current - 1);
+  //   }
+  //   if (action === keyEvents.ArrowLeft) {
+  //     setPrimaryMenu("SideDrawer");
+  //     setIsDrawerVisible(true);
+  //   }
+  //   if (action === keyEvents.Enter) {
+  //     navigate("/video-player", {
+  //       state: { item: sliderList[activeSlideIndex]?.unique_id },
+  //     });
+  //   }
+  // }
+  // };
   console.log("primary menu ...", primaryMenu);
   const handleSliderKeyDown = (action) => {
     if (action === keyEvents.ArrowLeft) {
       if (activeSlideIndex === 0) {
-        setPrimaryMenu("SideDrawer");
+        // setPrimaryMenu("SideDrawer");
         setIsDrawerVisible(true);
       }
       setActiveSlideIndex(activeSlideIndexRef.current - 1);
@@ -448,13 +450,13 @@ function Oftv() {
   };
   console.log("focused item ", focusedItemIndex);
 
-  const handleMouseEnter = () => {
-    setIsDrawerVisible(true);
-  };
+  // const handleMouseEnter = () => {
+  //   setIsDrawerVisible(true);
+  // };
 
-  const handleMouseLeave = () => {
-    setIsDrawerVisible(false);
-  };
+  // const handleMouseLeave = () => {
+  //   setIsDrawerVisible(false);
+  // };
   console.log("slider list is .....", sliderList);
 
   return (
@@ -482,14 +484,14 @@ function Oftv() {
           selectedEpisode={selectedEpisode}
         />
       )} */}
-      <SideDrawer
+      {/* <SideDrawer
         isVisible={isDrawerVisible}
         onClose={handleCloseDrawer}
         items={["Item 1", "Item 2", "Item 3"]}
         // onSelect={handleDrawerSelect}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
-      />
+      /> */}
       <div
         ref={scrollRefItems}
         style={{ overflowY: "hidden", height: "70vh", marginTop: "2vh" }}
