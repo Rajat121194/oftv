@@ -24,7 +24,7 @@ function PlaylistCard({ video, isFocused, onMouseOver, onClick }) {
         padding: 5,
         borderRadius: 5,
         border: `2px solid ${isFocused ? colors.primary : "transparent"}`,
-        backgroundColor: isFocused ? colors.primary : "#555",
+        backgroundColor: isFocused ? colors.primary : "#2e2e2e",
         direction: "ltr",
         margin: "1rem",
       }}

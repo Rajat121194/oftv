@@ -47,7 +47,7 @@ function SearchInput({
           value={inputValue}
           onChange={handleChange}
           style={{
-            backgroundColor: "#555",
+            backgroundColor: "#2e2e2e",
             borderRadius: 10,
             color: "#fff",
             width: "70vw",

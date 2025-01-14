@@ -30,7 +30,7 @@ function VideoPlayer() {
   const [activeIndex, setActiveIndex, activeIndexRef] = useStateRef(0);
   const [focusedItemIndex, setFocusedItemIndex, focusedItemIndexRef] =
     useStateRef(0);
-
+  const [hoveredButton, setHoveredButton] = useState(null);
   // Fetch video data
   useEffect(() => {
     const fetchVideoData = async () => {
@@ -113,6 +113,15 @@ function VideoPlayer() {
     } else {
       player.play();
     }
+  };
+
+  const handleMouseEnter = (buttonName) => {
+    setHoveredButton(buttonName);
+    setPrimaryMenu(buttonName);
+  };
+
+  const handleMouseLeave = () => {
+    setHoveredButton(null);
   };
 
   const handleNext = () => {
@@ -456,6 +465,8 @@ function VideoPlayer() {
                 const player = window.videojs(playerRef.current);
                 player.src({ src: videoSrc, type: "application/x-mpegURL" });
               }}
+              onMouseEnter={() => handleMouseEnter("Replay")}
+              onMouseLeave={handleMouseLeave}
               style={{
                 position: "absolute",
                 left: 0,
@@ -465,7 +476,9 @@ function VideoPlayer() {
                 borderRadius: "50%",
                 borderColor: "white",
                 backgroundColor:
-                  primaryMenu === "Replay" ? `${colors.primary}` : "",
+                  primaryMenu === "Replay" || hoveredButton === "Replay"
+                    ? `${colors.primary}`
+                    : "",
               }}
             >
               <img
@@ -478,6 +491,8 @@ function VideoPlayer() {
             {/* Previous Button */}
             <button
               onClick={handlePrev}
+              onMouseEnter={() => handleMouseEnter("Prev")}
+              onMouseLeave={handleMouseLeave}
               style={{
                 color: "black",
                 height: "4vw",
@@ -486,7 +501,9 @@ function VideoPlayer() {
                 fontSize: 30,
                 borderColor: "white",
                 backgroundColor:
-                  primaryMenu === "Prev" ? `${colors.primary}` : "",
+                  primaryMenu === "Prev" || hoveredButton === "Prev"
+                    ? `${colors.primary}`
+                    : "",
               }}
             >
               <img src={Back} style={{ width: 30, height: 30 }} alt="Play" />
@@ -495,6 +512,8 @@ function VideoPlayer() {
             {/* Play/Pause Button */}
             <button
               onClick={handlePlayPause}
+              onMouseEnter={() => handleMouseEnter("Play")}
+              onMouseLeave={handleMouseLeave}
               style={{
                 color: "black",
                 height: "4vw",
@@ -525,6 +544,8 @@ function VideoPlayer() {
             {/* Next Button */}
             <button
               onClick={handleNext}
+              onMouseEnter={() => handleMouseEnter("Next")}
+              onMouseLeave={handleMouseLeave}
               style={{
                 color: "black",
                 height: "4vw",
@@ -533,7 +554,9 @@ function VideoPlayer() {
                 borderRadius: "50%",
                 borderColor: "white",
                 backgroundColor:
-                  primaryMenu === "Next" ? `${colors.primary}` : "",
+                  primaryMenu === "Next" || hoveredButton === "Next"
+                    ? `${colors.primary}`
+                    : "",
               }}
             >
               <img src={Next} style={{ width: 30, height: 30 }} alt="Play" />
@@ -548,9 +571,14 @@ function VideoPlayer() {
               background: "white",
               borderRadius: "5px",
               cursor: "pointer",
-              border: primaryMenu === "Progress" ? "2px solid white" : "",
+              border:
+                primaryMenu === "Progress" || hoveredButton === "Progress"
+                  ? "2px solid white"
+                  : "",
             }}
             onClick={handleSeek}
+            onMouseEnter={() => handleMouseEnter("Progress")}
+            onMouseLeave={handleMouseLeave}
           >
             <div
               style={{

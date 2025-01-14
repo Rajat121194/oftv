@@ -301,7 +301,9 @@ function Creators() {
       </div>
       <div
         style={{
-          backgroundColor: "#555",
+          backgroundColor: "#2e2e2e",
+          paddingLeft: "0.7rem",
+          paddingRight: "0.7rem",
         }}
       >
         <h2 style={{ marginLeft: "4rem", position: "relative", top: "0.6rem" }}>
@@ -354,34 +356,34 @@ function Creators() {
                 padding: "10px 20px",
                 cursor: "pointer",
                 fontSize: "1.2vw",
-
                 borderBottom:
                   selectedCategory === genre.name
                     ? `2px solid ${colors.primary}`
                     : "none",
                 fontWeight: selectedCategory === genre.name ? "bold" : "normal",
-
                 backgroundColor:
                   focusedCategory === genre.name
                     ? colors.primary
                     : currentSelectedCategory === genre.name
                     ? "white"
                     : "grey",
-
                 color:
                   focusedCategory === genre.name
                     ? "white"
                     : selectedCategory === genre.name
                     ? "black"
                     : "black",
-
-                borderRadius: "10%",
+                borderRadius: "10px",
                 outline: "none",
               }}
               onClick={() => {
                 setSelectedCategory(genre?.name);
                 setFocusedCategory(genre?.name);
                 setCurrentSelectedCategory(genre?.name);
+              }}
+              onMouseOver={() => {
+                setSelectedCategory(genre?.name);
+                setFocusedCategory(genre?.name);
               }}
             >
               {genre.name}
