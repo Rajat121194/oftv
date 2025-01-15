@@ -1,5 +1,5 @@
 import React from "react";
-import { MdFavorite } from "react-icons/md";
+
 import { colors } from "../../constants";
 import ImageWithFallback from "./Image";
 
@@ -7,7 +7,6 @@ function VideoCard({ video, isFocused, onMouseOver, onClick }) {
   const CARD_WIDTH = window.innerWidth / 5;
   const CARD_HEIGHT = CARD_WIDTH * 0.9;
 
-  const { channels, image_url, video_title, is_favorite, isLive } = video;
   const imageSrc = video?.thumbnail?.[480] || video?.featured_image?.[480];
   return (
     <div

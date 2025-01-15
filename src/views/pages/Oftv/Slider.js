@@ -125,7 +125,7 @@ const Slider = ({
                   <h2>{slide?.title}</h2>
                   <p
                     style={{
-                      width: "65vw",
+                      width: "85vw",
                       fontSize: "1.2vw",
                       fontWeight: "bold",
                     }}

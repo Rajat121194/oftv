@@ -37,6 +37,14 @@ function Creators() {
   const searchInputRef = useRef(null);
 
   useEffect(() => {
+    if (isDrawerVisible) {
+      setPrimaryMenu("SideDrawer");
+    } else {
+      setPrimaryMenu("Category");
+    }
+  }, [isDrawerVisible]);
+
+  useEffect(() => {
     // Load genres
     const creators = window.offtvDataStore?.creators?.data;
     setGenres(creators?.genres || []);
@@ -317,9 +325,9 @@ function Creators() {
             alignContent: "center",
             paddingBottom: "15px",
             whiteSpace: "nowrap",
-            justifyContent: "space-around",
+            // justifyContent: "space-around",
             gap: 20,
-            marginLeft: "4rem",
+            marginLeft: "4vw",
           }}
         >
           {/* {genres.map((genre, index) => (

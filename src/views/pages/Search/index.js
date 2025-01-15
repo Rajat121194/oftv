@@ -35,6 +35,14 @@ const Search = () => {
   };
 
   useEffect(() => {
+    if (isDrawerVisible) {
+      setPrimaryMenu("SideDrawer");
+    } else {
+      setPrimaryMenu("Search");
+    }
+  }, [isDrawerVisible]);
+
+  useEffect(() => {
     const creators = window.offtvDataStore?.search?.data;
     setGenres(creators?.[0]?.hits || []);
     setVideos(creators?.[1]?.hits || []);

@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import useStateRef from "react-usestateref";
@@ -22,7 +23,7 @@ function VideoPlayer() {
   const [progress, setProgress] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [isMuted, setIsMuted] = useState(false);
+
   const [isPlaying, setIsPlaying] = useState(false); // State to track play/pause
   const controlsTimeoutRef = useRef(null);
   const [showControls, setShowControls] = useState(false);
@@ -98,12 +99,6 @@ function VideoPlayer() {
     const player = window.videojs(playerRef.current);
     const newTime = (e.nativeEvent.offsetX / e.target.offsetWidth) * duration;
     player.currentTime(newTime);
-  };
-
-  const toggleMute = () => {
-    const player = window.videojs(playerRef.current);
-    player.muted(!isMuted);
-    setIsMuted(!isMuted);
   };
 
   const handlePlayPause = () => {

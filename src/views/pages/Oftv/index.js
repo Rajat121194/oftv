@@ -3,11 +3,9 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 // import Header from "../../components/Header";
 import { useNavigate } from "react-router-dom";
 import useStateRef from "react-usestateref";
-// import toggleFavorite from "../../../utils/toggleFavorite";
-// import checkFavorites from "../../../utils/checkFavorites";
-// import NoResults from "../../components/NoResults";
+
 import { getKeyEvent, keyEvents } from "../../../utils/keyEvents";
-// import VideoActionPopup from "../../components/VideoActionPopup";
+
 import Row from "./Row";
 // import SideDrawer from "../../components/SideDrawer";
 import { useDrawer } from "../../../context/DrawerContext";
