@@ -10,12 +10,14 @@ import Row from "./Row";
 // import SideDrawer from "../../components/SideDrawer";
 import { useDrawer } from "../../../context/DrawerContext";
 import Slider from "./Slider";
+// import { sendAnalyticsEvent } from "../../../utils/analytics";
+import { BASE_API_URL, SEARCH_API_URL } from "../../../utils/apiUrls";
 const OFFSET = 30;
 
 function Oftv() {
-  const CARD_WIDTH = window.innerWidth / 5;
-  const CARD_HEIGHT = CARD_WIDTH * 0.93;
-  const SCROLL_THRESHOLD = 0.8;
+  // const CARD_WIDTH = window.innerWidth / 5;
+  // const CARD_HEIGHT = CARD_WIDTH * 0.93;
+  // const SCROLL_THRESHOLD = 0.8;
   const [videosLoading, setVideosLoading, videosLoadingRef] =
     useStateRef(false);
   const [activeIndex, setActiveIndex, activeIndexRef] = useStateRef(0);
@@ -32,7 +34,7 @@ function Oftv() {
   const navigate = useNavigate();
 
   const scrollRefItems = useRef();
-  const { isDrawerVisible, setIsDrawerVisible } = useDrawer();
+  const {  setIsDrawerVisible } = useDrawer();
   // Add startRangeRef and endRangeRef for pagination
   const startRangeRef = useRef(0);
   const endRangeRef = useRef(OFFSET);
@@ -66,7 +68,7 @@ function Oftv() {
         return;
       }
 
-      const apiUrl = `https://api.of.tv/v0/pages/home?start=${startRangeRef.current}&end=${endRangeRef.current}`;
+      const apiUrl = `${BASE_API_URL}/pages/home?start=${startRangeRef.current}&end=${endRangeRef.current}`;
       const response = await fetch(apiUrl);
 
       if (!response.ok) {
@@ -139,7 +141,7 @@ function Oftv() {
         return cachedData;
       }
 
-      const apiUrl = `  https://api.of.tv/v0/pages/creators`;
+      const apiUrl = `${BASE_API_URL}/pages/creators`;
       const response = await fetch(apiUrl);
 
       if (!response.ok) {
@@ -182,7 +184,7 @@ function Oftv() {
         return cachedData;
       }
 
-      const apiUrl = `https://search.of.tv/v0/all?limit=50&offset=0&`;
+      const apiUrl = `${SEARCH_API_URL}/all?limit=50&offset=0&`;
       const response = await fetch(apiUrl);
 
       if (!response.ok) {
@@ -211,15 +213,28 @@ function Oftv() {
   }, []);
 
   useEffect(() => {
-    getVideos();
-    getCreators();
-    searchData();
+    let isMounted = true;
+  
+    const runAll = async () => {
+      if (isMounted) {
+        await getVideos();
+        await getCreators();
+        await searchData();
+      }
+    };
+  
+    runAll();
+  
+    return () => {
+      isMounted = false;
+    };
   }, [getVideos]);
+  
 
   const handleSearchKeyDown = (action) => {
     const activeIndex = activeIndexRef.current;
     const focusedItemIndex = focusedItemIndexRef.current;
-    const activeRowIndex = activeRowIndexRef.current;
+    // const activeRowIndex = activeRowIndexRef.current;
 
     if (action === keyEvents.ArrowUp) {
       // Move up if we're not at the top of the list
@@ -385,6 +400,10 @@ function Oftv() {
       setActiveIndex(0);
       setFocusedItemIndex(0);
     } else if (action === keyEvents.Enter) {
+      console.log("slider video ", sliderList?.items[activeSlideIndex])
+
+     
+
       navigate("/video-player", {
         state: { item: sliderList?.items[activeSlideIndex]?.unique_id },
       });

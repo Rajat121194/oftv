@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import useStateRef from "react-usestateref";
 import replayIcon from "../../../assets/images/button-replay-black.png";
-import { FaStepForward, FaStepBackward } from "react-icons/fa";
+
 import playIcon from "../../../assets/images/button-play-white.png";
 import Back from "../../../assets/images/back.png";
 import Next from "../../../assets/images/next.png";
@@ -11,12 +11,24 @@ import Pause from "../../../assets/images/pause.png";
 import { getKeyEvent, keyEvents } from "../../../utils/keyEvents";
 import Row from "./Row";
 import { colors } from "../../../constants";
+import { v4 as uuidv4 } from "uuid";
+import { sendAnalyticsEvent } from "../../../utils/analytics";
+
+import { set, size, throttle } from "lodash";
+import { BASE_API_URL } from "../../../utils/apiUrls";
+import { DES } from "crypto-js";
+import Detail from "../Episodes/Detail";
 function VideoPlayer() {
   const navigate = useNavigate();
   const location = useLocation();
   const { item } = location?.state || {};
   const playerRef = useRef(null);
   const [videoSrc, setVideoSrc] = useStateRef(null);
+  const [videoUniqueId, setVideoUniqueId, videoUniqueIdRef] = useStateRef("");
+  const [videoData, setVideoData] = useState(null);
+  const [currentVideoData, setCurrentVideoData] = useState(null);
+  const [nextVideoData, setNextVideoData] = useState(null);
+  const [prevVideoData, setPrevVideoData] = useState(null);
   const [nextVideoSrc, setNextVideoSrc] = useStateRef(null);
   const [prevVideoSrc, setPrevVideoSrc] = useStateRef(null);
   const [moreVideos, setMoreVideos] = useStateRef([]);
@@ -25,19 +37,42 @@ function VideoPlayer() {
   const [duration, setDuration] = useState(0);
 
   const [isPlaying, setIsPlaying] = useState(false); // State to track play/pause
-  const controlsTimeoutRef = useRef(null);
+
   const [showControls, setShowControls] = useState(false);
+  const [showDetail, setShowDetail] = useState(false);
   const [primaryMenu, setPrimaryMenu, primaryMenuRef] = useState("Play");
   const [activeIndex, setActiveIndex, activeIndexRef] = useStateRef(0);
-  const [focusedItemIndex, setFocusedItemIndex, focusedItemIndexRef] =
-    useStateRef(0);
+
   const [hoveredButton, setHoveredButton] = useState(null);
+  const currentPlayId = useRef(uuidv4());
+
+  const eventsBatch = useRef([]);
+  const isPlayingRef = useRef(false);
+  const flushIntervalRef = useRef(null);
+  const lastPositionRef = useRef(0);
+  const generateNewPlayId = () => uuidv4();
+  // Flush events every 5 seconds if any exist
+  const flushEvents = useCallback(() => {
+    if (eventsBatch.current.length > 0) {
+      sendAnalyticsEvent("v", {
+        events: eventsBatch.current,
+      });
+      eventsBatch.current = [];
+    }
+  }, []);
+  // Set up interval for flushing events
+  useEffect(() => {
+    flushIntervalRef.current = setInterval(flushEvents, 5000);
+    return () => clearInterval(flushIntervalRef.current);
+  }, [flushEvents]);
+
+  console.log("videoUniqueIdreff", videoUniqueIdRef.current);
   // Fetch video data
   useEffect(() => {
     const fetchVideoData = async () => {
       if (!item) return;
 
-      const apiUrl = `https://api.of.tv/v0/pages/videos/${item}`;
+      const apiUrl = `${BASE_API_URL}/pages/videos/${item}`;
       try {
         const response = await fetch(apiUrl);
         if (!response.ok) throw new Error("Failed to fetch video data");
@@ -46,19 +81,46 @@ function VideoPlayer() {
         const video = videoData?.data?.video;
         const nextVideo = videoData?.data?.next_video;
         const prevVideo = videoData?.data?.prev_video;
-        if (video?.video_src) setVideoSrc(video.video_src);
-        if (nextVideo?.video_src) setNextVideoSrc(nextVideo.video_src);
-        if (prevVideo?.video_src) setPrevVideoSrc(prevVideo.video_src);
+        console.log("video data iss...", videoData);
+        if (video?.video_src) {
+          setVideoSrc(video.video_src);
+          setVideoUniqueId(video?.unique_id);
+          setVideoData(video);
+          setCurrentVideoData(video);
+        }
+        if (nextVideo?.video_src) {
+          setNextVideoSrc(nextVideo.video_src);
+          setNextVideoData(nextVideo);
+        }
+        if (prevVideo?.video_src) {
+          setPrevVideoSrc(prevVideo.video_src);
+          setPrevVideoData(prevVideo);
+        }
+
         setMoreVideos(videoData?.data?.more_to_watch?.items || []);
       } catch (error) {
         console.error("Error fetching video data:", error);
       }
     };
     fetchVideoData();
-  }, [item]);
+  }, [
+    item,
+    setVideoSrc,
+    setVideoUniqueId,
+    setNextVideoSrc,
+    setPrevVideoSrc,
+    setMoreVideos,
+  ]);
+
+  // Format time into MM:SS
 
   useEffect(() => {
-    if (!videoSrc || !playerRef.current) return;
+    if (!videoSrc || !playerRef.current || !videoUniqueId) return;
+
+    // Reset for new video session
+    currentPlayId.current = uuidv4();
+    eventsBatch.current = [];
+    lastPositionRef.current = 0;
 
     const player = window.videojs(playerRef.current, {
       controls: false,
@@ -70,25 +132,111 @@ function VideoPlayer() {
     player.src({ src: videoSrc, type: "application/x-mpegURL" });
 
     const updateProgress = () => {
-      setCurrentTime(player.currentTime());
+      const currentTime = player.currentTime();
+      setCurrentTime(currentTime);
       setDuration(player.duration());
-      setProgress((player.currentTime() / player.duration()) * 100 || 0);
+      setProgress((currentTime / player.duration()) * 100 || 0);
     };
-    console.log("playerr", player);
+
+    // Smart timeupdate handler
+    const handleTimeUpdate = throttle(() => {
+      if (!isPlayingRef.current) return;
+
+      const currentTime = player.currentTime();
+      const positionChanged =
+        Math.abs(currentTime - lastPositionRef.current) >= 1;
+
+      if (positionChanged) {
+        eventsBatch.current.push({
+          app: "LGTV",
+          captured_at: new Date().toISOString(),
+          video_play_id: currentPlayId.current,
+          video_unique_id: videoUniqueIdRef.current,
+          event_type: "VIDEO_TIMEUPDATE",
+          playback_seconds: currentTime,
+          cumulative_watch_time: currentTime,
+        });
+        lastPositionRef.current = currentTime;
+      }
+    }, 1000);
+
+    const handlePlay = () => {
+      isPlayingRef.current = true;
+      setIsPlaying(true);
+      eventsBatch.current.push({
+        app: "LGTV",
+        captured_at: new Date().toISOString(),
+        video_play_id: currentPlayId.current,
+        video_unique_id: videoUniqueIdRef.current,
+        event_type: "VIDEO_PLAY",
+        playback_seconds: 0,
+        cumulative_watch_time: 0,
+      });
+    };
+
+    const handlePause = () => {
+      isPlayingRef.current = false;
+      setIsPlaying(false);
+      const currentTime = player.currentTime();
+      eventsBatch.current.push({
+        app: "LGTV",
+        captured_at: new Date().toISOString(),
+        video_play_id: currentPlayId.current,
+        video_unique_id: videoUniqueIdRef.current,
+        event_type: "VIDEO_PAUSE",
+        playback_seconds: currentTime,
+        cumulative_watch_time: currentTime,
+      });
+      flushEvents(); // Immediate flush on pause
+    };
+
+    const handleEnded = () => {
+      const duration = player.duration();
+      eventsBatch.current.push({
+        app: "LGTV",
+        captured_at: new Date().toISOString(),
+        video_play_id: currentPlayId.current,
+        video_unique_id: videoUniqueIdRef.current,
+        event_type: "VIDEO_ENDED",
+        playback_seconds: duration,
+        cumulative_watch_time: duration,
+      });
+      flushEvents();
+    };
+
+    // Event listeners
     player.on("timeupdate", updateProgress);
-    player.on("loadedmetadata", () => setDuration(player.duration()));
-    player.on("play", () => setIsPlaying(true));
-    player.on("pause", () => setIsPlaying(false));
+    player.on("timeupdate", handleTimeUpdate);
+    player.on("play", handlePlay);
+    player.on("pause", handlePause);
+    player.on("ended", handleEnded);
 
     player.play();
 
     return () => {
+      // End session event
+      eventsBatch.current.push({
+        app: "LGTV",
+        captured_at: new Date().toISOString(),
+        video_play_id: currentPlayId.current,
+        video_unique_id: videoUniqueIdRef.current,
+        event_type: "VIDEO_ENDSESSION",
+        playback_seconds: player.currentTime(),
+        cumulative_watch_time: player.currentTime(),
+      });
+      flushEvents();
+
+      // Cleanup
       player.off("timeupdate", updateProgress);
+      player.off("timeupdate", handleTimeUpdate);
+      player.off("play", handlePlay);
+      player.off("pause", handlePause);
+      player.off("ended", handleEnded);
+      handleTimeUpdate.cancel();
       player.dispose();
     };
-  }, [videoSrc]);
+  }, [videoSrc, videoUniqueId, flushEvents, videoUniqueIdRef]);
 
-  // Format time into MM:SS
   const formatTime = (time) => {
     const minutes = Math.floor(time / 60);
     const seconds = Math.floor(time % 60);
@@ -121,12 +269,18 @@ function VideoPlayer() {
 
   const handleNext = () => {
     const player = window.videojs(playerRef.current);
+    currentPlayId.current = generateNewPlayId();
     player.src({ src: nextVideoSrc, type: "application/x-mpegURL" });
+    videoUniqueIdRef.current = nextVideoData?.unique_id;
+    setCurrentVideoData(nextVideoData);
   };
 
   const handlePrev = () => {
     const player = window.videojs(playerRef.current);
+    currentPlayId.current = generateNewPlayId();
     player.src({ src: prevVideoSrc, type: "application/x-mpegURL" });
+    videoUniqueIdRef.current = prevVideoData?.unique_id;
+    setCurrentVideoData(prevVideoData);
   };
 
   const handleProgressKey = useCallback(
@@ -180,13 +334,17 @@ function VideoPlayer() {
         }
         if (action === keyEvents.Enter) {
           const player = window.videojs(playerRef.current);
-
+          currentPlayId.current = generateNewPlayId();
           player.src({
             src: moreVideos[activeIndex]?.video_src,
             type: "application/x-mpegURL",
           });
+          videoUniqueIdRef.current = moreVideos[activeIndex]?.unique_id;
+          setCurrentVideoData(moreVideos[activeIndex]);
+          console.log("morbvdb", moreVideos[activeIndex].unique_id);
         }
         if (action === keyEvents.Back) {
+          sessionStorage.removeItem("video_play_id");
           navigate(-1);
         }
       }
@@ -200,6 +358,7 @@ function VideoPlayer() {
       activeIndexRef,
       moreVideos,
       activeIndex,
+      videoUniqueIdRef
     ]
   );
 
@@ -210,11 +369,15 @@ function VideoPlayer() {
         if (action === keyEvents.Enter) {
           const player = window.videojs(playerRef.current);
 
+          console.log("videoDataa", videoData);
+
           if (player.paused()) {
             player.play();
+
             console.log("Video is now playing");
           } else {
             player.pause();
+
             console.log("Video is now paused");
           }
         }
@@ -233,7 +396,8 @@ function VideoPlayer() {
           handleProgressKey(action);
         }
         if (action === keyEvents.ArrowUp) {
-          setShowControls(false);
+        setPrimaryMenu("Details");
+        handleDetailKey(action);
         }
         if (action === keyEvents.Back) {
           navigate(-1);
@@ -258,7 +422,10 @@ function VideoPlayer() {
         }
         if (action === keyEvents.Enter) {
           const player = window.videojs(playerRef.current);
+          currentPlayId.current = generateNewPlayId();
           player.src({ src: nextVideoSrc, type: "application/x-mpegURL" });
+          videoUniqueIdRef.current = nextVideoData?.unique_id;
+          setCurrentVideoData(nextVideoData);
         }
         if (action === keyEvents.ArrowDown) {
           setShowControls(true);
@@ -266,7 +433,8 @@ function VideoPlayer() {
           handleProgressKey(action);
         }
         if (action === keyEvents.ArrowUp) {
-          setShowControls(false);
+          setPrimaryMenu("Details");
+          handleDetailKey(action);
         }
         if (action === keyEvents.Back) {
           navigate(-1);
@@ -291,7 +459,10 @@ function VideoPlayer() {
         }
         if (action === keyEvents.Enter) {
           const player = window.videojs(playerRef.current);
+          currentPlayId.current = generateNewPlayId();
           player.src({ src: prevVideoSrc, type: "application/x-mpegURL" });
+          videoUniqueIdRef.current = prevVideoData?.unique_id;
+          setCurrentVideoData(prevVideoData);
         }
         if (action === keyEvents.ArrowDown) {
           setShowControls(true);
@@ -299,7 +470,8 @@ function VideoPlayer() {
           handleProgressKey(action);
         }
         if (action === keyEvents.ArrowUp) {
-          setShowControls(false);
+          setPrimaryMenu("Details");
+          handleDetailKey(action);
         }
         if (action === keyEvents.Back) {
           navigate(-1);
@@ -324,7 +496,10 @@ function VideoPlayer() {
         }
         if (action === keyEvents.Enter) {
           const player = window.videojs(playerRef.current);
+          currentPlayId.current = generateNewPlayId();
           player.src({ src: videoSrc, type: "application/x-mpegURL" });
+          videoUniqueIdRef.current = videoData?.unique_id;
+          setCurrentVideoData(videoData);
         }
         if (action === keyEvents.ArrowDown) {
           setShowControls(true);
@@ -332,7 +507,8 @@ function VideoPlayer() {
           handleProgressKey(action);
         }
         if (action === keyEvents.ArrowUp) {
-          setShowControls(false);
+          setPrimaryMenu("Details");
+        handleDetailKey(action);
         }
         if (action === keyEvents.Back) {
           navigate(-1);
@@ -342,7 +518,38 @@ function VideoPlayer() {
     },
     [primaryMenu]
   );
+  const handleDetailKey = useCallback(
+    (action) => {
+      console.log("Primary Menu:", primaryMenu);
+      if (primaryMenu === "Details") {
+        if (action === keyEvents.Enter) {
+          setShowDetail(true);
+        } else if (action === keyEvents.ArrowDown) {
+          setPrimaryMenu("Play");
+          setShowControls(true);
+          handlePlayKey(keyEvents);
+        } else if (action === keyEvents.ArrowUp) {
+          setShowControls(false);
+        } else if (action === keyEvents.Back) {
+          if (showDetail) {
+            setShowDetail(false); 
+           
+          } else {
+          
+            navigate(-1); 
+          }
+        }
+      }
+      console.log("Replay Video");
+    },
+    [primaryMenu, showDetail, setShowDetail]
+  );
+  
 
+  const handleDetail=()=>{
+    setShowDetail(true);
+    setPrimaryMenu("Details");
+  }
   useEffect(() => {
     const keyEventListener = (e) => {
       console.log(">>1", e.key);
@@ -362,11 +569,23 @@ function VideoPlayer() {
         handlePrevKey(keyEvent);
       } else if (primaryMenu === "Replay") {
         handleReplayKey(keyEvent);
+      }else if (primaryMenu === "Details") {
+        handleDetailKey(keyEvent);
       }
 
-      if (keyEvent === keyEvents.Back) {
-        navigate(-1);
-      }
+     // Only navigate back if detail view is not open
+  if (keyEvent === keyEvents.Back && !showDetail) {
+    const from = location.state?.from;
+console.log("form is ..", from)
+console.log("form is .. play", location?.state?.playlist)
+    if (from === "episodes") {
+      navigate("/episodes",{state:{
+        playlist:location?.state?.playlist
+      }});
+    } else {
+      navigate(-1); 
+    }
+  }
     };
 
     document.addEventListener("keydown", keyEventListener);
@@ -384,14 +603,22 @@ function VideoPlayer() {
     handleReplayKey,
     navigate,
     primaryMenu,
+    handleDetailKey,
+    showDetail,
+    location?.state.from,
+    location.state.playlist
+   
   ]);
+
   console.log("actiev index is ....", activeIndex);
   return (
     <div
-      style={{ textAlign: "center", position: "relative", overflowY: "hidden" }}
+      style={{ textAlign: "center", position: "relative" }}
       onMouseEnter={() => setShowControls(true)}
       onMouseLeave={() => setShowControls(false)}
     >
+      
+
       {/* Close Button */}
       {/* <button
         style={{
@@ -426,194 +653,231 @@ function VideoPlayer() {
           supports HTML5 video.
         </p>
       </video>
+      <h1>{/* {JSON.stringify(videoUniqueIdRef.current)} */}</h1>
 
       {/* Controls */}
       {showControls && (
-        <div
+        <>
+        <div className="myDiv">
+        <h3
+  style={{
+    fontSize: "2rem", // Increase font size
+    color: "#ffffff", // Bright white
+    fontWeight: "bold", // Make it stand out
+    textShadow: "2px 2px 4px rgba(0,0,0,0.7)", // Add shadow for better contrast
+    margin: 0,
+  }}
+>
+  {currentVideoData?.title}
+</h3>
+
+        <button
           style={{
-            position: "absolute",
-            bottom: "-8rem",
-            left: "50%",
-            transform: "translateX(-50%)",
-            display: "flex",
-            flexDirection: "column",
-            gap: "0.5rem",
-            background: "transparent",
-            padding: "10px",
-            borderRadius: "5px",
-            width: "80%",
+            backgroundColor: "#00aff0",
             color: "white",
-            overflowY: "hidden",
+            border:primaryMenu==="Details"? "2px solid #fff":"none",
+            borderRadius: "5px",
+            padding: "8px 12px",
+         
+            cursor: "pointer",
+            fontSize:"1.5rem"
           }}
+          onClick={handleDetail}
+          onMouseEnter={() => handleMouseEnter("Details")}
         >
-          {/* Control Buttons */}
+          Details
+        </button>
+      </div>
           <div
             style={{
+              position: "absolute",
+              bottom: "-8rem",
+              left: "50%",
+              transform: "translateX(-50%)",
               display: "flex",
-              gap: "10px",
-              justifyContent: "center",
-              position: "relative",
+              flexDirection: "column",
+              gap: "0.5rem",
+              background: "transparent",
+              padding: "10px",
+              borderRadius: "5px",
+              width: "80%",
+              color: "white",
+              overflowY: "hidden",
             }}
           >
-            <button
-              onClick={() => {
-                const player = window.videojs(playerRef.current);
-                player.src({ src: videoSrc, type: "application/x-mpegURL" });
-              }}
-              onMouseEnter={() => handleMouseEnter("Replay")}
-              onMouseLeave={handleMouseLeave}
+            {/* Control Buttons */}
+            <div
               style={{
-                position: "absolute",
-                left: 0,
-                color: "black",
-                height: "4vw",
-                width: "4vw",
-                borderRadius: "50%",
-                borderColor: "white",
-                backgroundColor:
-                  primaryMenu === "Replay" || hoveredButton === "Replay"
-                    ? `${colors.primary}`
-                    : "",
+                display: "flex",
+                gap: "10px",
+                justifyContent: "center",
+                position: "relative",
               }}
             >
-              <img
-                src={replayIcon}
-                alt="Replay"
-                style={{ width: 30, height: 30 }}
-              />
-            </button>
+              <button
+                onClick={() => {
+                  const player = window.videojs(playerRef.current);
+                  player.src({ src: videoSrc, type: "application/x-mpegURL" });
+                  videoUniqueIdRef.current = videoData?.unique_id;
+                  setCurrentVideoData(videoData);
+                }}
+                onMouseEnter={() => handleMouseEnter("Replay")}
+                onMouseLeave={handleMouseLeave}
+                style={{
+                  position: "absolute",
+                  left: 0,
+                  color: "black",
+                  height: "4vw",
+                  width: "4vw",
+                  borderRadius: "50%",
+                  borderColor: "white",
+                  backgroundColor:
+                    primaryMenu === "Replay" || hoveredButton === "Replay"
+                      ? `${colors.primary}`
+                      : "",
+                }}
+              >
+                <img
+                  src={replayIcon}
+                  alt="Replay"
+                  style={{ width: 30, height: 30 }}
+                />
+              </button>
 
-            {/* Previous Button */}
-            <button
-              onClick={handlePrev}
-              onMouseEnter={() => handleMouseEnter("Prev")}
-              onMouseLeave={handleMouseLeave}
-              style={{
-                color: "black",
-                height: "4vw",
-                width: "4vw",
-                borderRadius: "50%",
-                fontSize: 30,
-                borderColor: "white",
-                backgroundColor:
-                  primaryMenu === "Prev" || hoveredButton === "Prev"
-                    ? `${colors.primary}`
-                    : "",
-              }}
-            >
-              <img src={Back} style={{ width: 30, height: 30 }} alt="Play" />
-            </button>
+              {/* Previous Button */}
+              <button
+                onClick={handlePrev}
+                onMouseEnter={() => handleMouseEnter("Prev")}
+                onMouseLeave={handleMouseLeave}
+                style={{
+                  color: "black",
+                  height: "4vw",
+                  width: "4vw",
+                  borderRadius: "50%",
+                  fontSize: 30,
+                  borderColor: "white",
+                  backgroundColor:
+                    primaryMenu === "Prev" || hoveredButton === "Prev"
+                      ? `${colors.primary}`
+                      : "",
+                }}
+              >
+                <img src={Back} style={{ width: 30, height: 30 }} alt="Play" />
+              </button>
 
-            {/* Play/Pause Button */}
-            <button
-              onClick={handlePlayPause}
-              onMouseEnter={() => handleMouseEnter("Play")}
-              onMouseLeave={handleMouseLeave}
-              style={{
-                color: "black",
-                height: "4vw",
-                width: "4vw",
-                borderRadius: "50%",
-                borderColor: "white",
-                backgroundColor:
-                  primaryMenu === "Play" ? `${colors.primary}` : "",
-              }}
-            >
-              {isPlaying ? (
-                <span style={{ fontSize: 40 }}>
+              {/* Play/Pause Button */}
+              <button
+                onClick={handlePlayPause}
+                onMouseEnter={() => handleMouseEnter("Play")}
+                onMouseLeave={handleMouseLeave}
+                style={{
+                  color: "black",
+                  height: "4vw",
+                  width: "4vw",
+                  borderRadius: "50%",
+                  borderColor: "white",
+                  backgroundColor:
+                    primaryMenu === "Play" ? `${colors.primary}` : "",
+                }}
+              >
+                {isPlaying ? (
+                  <span style={{ fontSize: 40 }}>
+                    <img
+                      src={Pause}
+                      style={{ width: 30, height: 30 }}
+                      alt="Play"
+                    />
+                  </span>
+                ) : (
                   <img
-                    src={Pause}
+                    src={playIcon}
                     style={{ width: 30, height: 30 }}
                     alt="Play"
                   />
-                </span>
-              ) : (
-                <img
-                  src={playIcon}
-                  style={{ width: 30, height: 30 }}
-                  alt="Play"
-                />
-              )}
-            </button>
+                )}
+              </button>
 
-            {/* Next Button */}
-            <button
-              onClick={handleNext}
-              onMouseEnter={() => handleMouseEnter("Next")}
-              onMouseLeave={handleMouseLeave}
-              style={{
-                color: "black",
-                height: "4vw",
-                width: "4vw",
-                fontSize: 30,
-                borderRadius: "50%",
-                borderColor: "white",
-                backgroundColor:
-                  primaryMenu === "Next" || hoveredButton === "Next"
-                    ? `${colors.primary}`
-                    : "",
-              }}
-            >
-              <img src={Next} style={{ width: 30, height: 30 }} alt="Play" />
-            </button>
-          </div>
+              {/* Next Button */}
+              <button
+                onClick={handleNext}
+                onMouseEnter={() => handleMouseEnter("Next")}
+                onMouseLeave={handleMouseLeave}
+                style={{
+                  color: "black",
+                  height: "4vw",
+                  width: "4vw",
+                  fontSize: 30,
+                  borderRadius: "50%",
+                  borderColor: "white",
+                  backgroundColor:
+                    primaryMenu === "Next" || hoveredButton === "Next"
+                      ? `${colors.primary}`
+                      : "",
+                }}
+              >
+                <img src={Next} style={{ width: 30, height: 30 }} alt="Play" />
+              </button>
+            </div>
 
-          {/* Progress Bar */}
-          <div
-            style={{
-              height: "10px",
-              width: "100%",
-              background: "white",
-              borderRadius: "5px",
-              cursor: "pointer",
-              border:
-                primaryMenu === "Progress" || hoveredButton === "Progress"
-                  ? "2px solid white"
-                  : "",
-            }}
-            onClick={handleSeek}
-            onMouseEnter={() => handleMouseEnter("Progress")}
-            onMouseLeave={handleMouseLeave}
-          >
+            {/* Progress Bar */}
             <div
               style={{
-                height: "100%",
-                width: `${progress}%`,
-                background: "#00aff0",
+                height: "10px",
+                width: "100%",
+                background: "white",
                 borderRadius: "5px",
+                cursor: "pointer",
+                border:
+                  primaryMenu === "Progress" || hoveredButton === "Progress"
+                    ? "2px solid white"
+                    : "",
               }}
-            />
+              onClick={handleSeek}
+              onMouseEnter={() => handleMouseEnter("Progress")}
+              onMouseLeave={handleMouseLeave}
+            >
+              <div
+                style={{
+                  height: "100%",
+                  width: `${progress}%`,
+                  background: "#00aff0",
+                  borderRadius: "5px",
+                }}
+              />
+            </div>
+
+            {/* Time Display */}
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                fontSize: "2vw",
+                marginTop: "2vw",
+              }}
+            >
+              <span>{formatTime(currentTime)}</span>
+              <span>{formatTime(duration)}</span>
+            </div>
+
+            {/* Video List below Progress Bar */}
+            <div>
+              <Row
+                heading="More To Watch"
+                data={moreVideos}
+                activeIndex={activeIndex}
+                setActiveIndex={setActiveIndex}
+                isFocused={true} // Set to true if this row is currently focused
+                onPlayEpisode={(episode) =>
+                  console.log("Playing episode:", episode)
+                }
+                primaryMenu={primaryMenu}
+              />
+            </div>
           </div>
 
-          {/* Time Display */}
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              fontSize: "2vw",
-              marginTop: "2vw",
-            }}
-          >
-            <span>{formatTime(currentTime)}</span>
-            <span>{formatTime(duration)}</span>
-          </div>
-
-          {/* Video List below Progress Bar */}
-          <div>
-            <Row
-              heading="More To Watch"
-              data={moreVideos}
-              activeIndex={activeIndex}
-              setActiveIndex={setActiveIndex}
-              isFocused={true} // Set to true if this row is currently focused
-              onPlayEpisode={(episode) =>
-                console.log("Playing episode:", episode)
-              }
-              primaryMenu={primaryMenu}
-            />
-          </div>
-        </div>
-      )}
+         {showDetail&& <Detail  focusedVideo={currentVideoData}/>}
+        </>
+      )} 
     </div>
   );
 }

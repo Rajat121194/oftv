@@ -1,5 +1,4 @@
 import React from "react";
-import { MdFavorite } from "react-icons/md";
 import { colors } from "../../../constants";
 import ImageWithFallback from "../../components/Image";
 
@@ -13,10 +12,10 @@ function CreatorCard({
 }) {
   const CARD_WIDTH = window.innerWidth / 8; // Further reduce width for an even smaller circle
   const CARD_HEIGHT = CARD_WIDTH; // Keep height the same as width for square shape
-  const radius = CARD_WIDTH / 10; // Adjust radius proportionally
+  // const radius = CARD_WIDTH / 10; // Adjust radius proportionally
 
   const playlist = video;
-  const { is_favorite } = playlist;
+  // const { is_favorite } = playlist;
   const thumbnail = playlist.profile_image?.large || playlist.thumbnail?.[480];
 
   return (

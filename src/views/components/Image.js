@@ -7,13 +7,14 @@ function ImageWithFallback({ src, ...rest }) {
 
   const handleImageError = () => {
     // Update to fallback image if the primary image fails to load
-    // setImageSrc(artwork);
+    setImageSrc(" ");
   };
 
   return (
     <img
       src={imageSrc}
       onError={handleImageError}
+      alt="alt"
       {...rest} // Apply other props like event handlers
     />
   );

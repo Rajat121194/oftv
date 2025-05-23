@@ -1,6 +1,6 @@
 import React, { useRef, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import VideoCard from "../../components/VideoCard";
+// import { useNavigate } from "react-router-dom";
+import VideoCard from "./VideoCardPlayer";
 import { colors } from "../../../constants";
 
 const Row = ({
@@ -12,15 +12,15 @@ const Row = ({
   onPlayEpisode,
   primaryMenu,
 }) => {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   const rowRef = useRef(null);
   const CARD_WIDTH = 150; // Adjust as per your card size
   const CARD_HEIGHT = 200; // Adjust as per your card size
 
-  // Navigate to episodes page
-  const getEpisodes = (playlist) => {
-    navigate("/episodes", { state: { playlist } });
-  };
+  // // Navigate to episodes page
+  // const getEpisodes = (playlist) => {
+  //   navigate("/episodes", { state: { playlist } });
+  // };
 
   // Handle keyboard navigation for Arrow keys and Enter/Space
   const handleKeyDown = (e) => {
@@ -107,6 +107,7 @@ const Row = ({
                   activeIndex === index &&
                   primaryMenu === "MoreVideos"
                 }
+              
                 style={{
                   outline:
                     isFocused && activeIndex === index

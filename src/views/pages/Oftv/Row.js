@@ -1,7 +1,8 @@
 import React, { useRef, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+// import { useNavigate } from "react-router-dom";
 import VideoCard from "../../components/VideoCard";
 import { colors } from "../../../constants";
+
 const Row = ({
   heading,
   data = [],
@@ -11,35 +12,35 @@ const Row = ({
   onPlayEpisode,
   primaryMenu,
 }) => {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   const rowRef = useRef(null);
   const CARD_WIDTH = 150;
   const CARD_HEIGHT = 200;
 
-  const getEpisodes = (playlist) => {
-    navigate("/episodes", { state: { playlist } });
-  };
+  // const getEpisodes = (playlist) => {
+  //   navigate("/episodes", { state: { playlist } });
+  // };
 
   // Keyboard navigation
-  const handleKeyDown = (e) => {
-    if (!isFocused || data.length === 0) return;
+  // const handleKeyDown = (e) => {
+  //   if (!isFocused || data.length === 0) return;
 
-    if (e.key === "ArrowRight") {
-      if (activeIndex < data.length - 1) {
-        setActiveIndex((prevIndex) => prevIndex + 1);
-      }
-    }
+  //   if (e.key === "ArrowRight") {
+  //     if (activeIndex < data.length - 1) {
+  //       setActiveIndex((prevIndex) => prevIndex + 1);
+  //     }
+  //   }
 
-    if (e.key === "ArrowLeft") {
-      if (activeIndex > 0) {
-        setActiveIndex((prevIndex) => prevIndex - 1);
-      }
-    }
+  //   if (e.key === "ArrowLeft") {
+  //     if (activeIndex > 0) {
+  //       setActiveIndex((prevIndex) => prevIndex - 1);
+  //     }
+  //   }
 
-    if (e.key === "Enter" || e.key === " ") {
-      onPlayEpisode(data[activeIndex]);
-    }
-  };
+  //   if (e.key === "Enter" || e.key === " ") {
+  //     onPlayEpisode(data[activeIndex]);
+  //   }
+  // };
 
   useEffect(() => {
     if (isFocused && rowRef.current && rowRef.current.children[activeIndex]) {
@@ -51,6 +52,9 @@ const Row = ({
   }, [activeIndex, isFocused]);
 
   const handlePlay = (episode, index) => {
+    console.log(episode,"episode ..")
+
+  
     onPlayEpisode(episode, index);
   };
 
@@ -106,6 +110,7 @@ const Row = ({
                 isFocused={
                   isFocused && activeIndex === index && primaryMenu === "Videos"
                 }
+                primaryMenu={primaryMenu}
                 style={{
                   outline:
                     isFocused && activeIndex === index

@@ -11,15 +11,17 @@ import scrollToPosition from "../../../utils/scrollToPosition";
 import { getKeyEvent, keyEvents } from "../../../utils/keyEvents";
 // import SideDrawer from "../../components/SideDrawer";
 import { useDrawer } from "../../../context/DrawerContext";
+
+import { BASE_API_URL } from "../../../utils/apiUrls";
 const SCROLL_THRESHOLD = 0.8;
 
 function Creators() {
-  const CARD_WIDTH = window.innerWidth / 5;
-  const CARD_HEIGHT = CARD_WIDTH * 0.93;
+  // const CARD_WIDTH = window.innerWidth / 5;
+  // const CARD_HEIGHT = CARD_WIDTH * 0.93;
 
   const navigate = useNavigate();
   const [videosLoading, setVideosLoading] = useStateRef(false);
-  const [searching, setSearching] = useState(false);
+  // const [searching, setSearching] = useState(false);
   const [videos, setVideos, videosRef] = useStateRef([]);
   const [genres, setGenres, genresRef] = useStateRef([]);
   const [selectedCategory, setSelectedCategory] = useState("");
@@ -56,7 +58,7 @@ function Creators() {
 
   const getPlaylists = async (selectedCategory) => {
     try {
-      const apiUrl = `https://api.of.tv/v0/pages/creators/?genre=${selectedCategory}&q=${searchQuery}`;
+      const apiUrl = `${BASE_API_URL}/pages/creators/?genre=${selectedCategory}&q=${searchQuery}`;
       const response = await fetch(apiUrl);
 
       if (!response.ok) {
@@ -121,7 +123,7 @@ function Creators() {
 
   const handleVideoNavigation = (action) => {
     const container = scrollRefVideos.current;
-    const videosPerRow = Math.floor(container.offsetWidth / CARD_WIDTH);
+    // const videosPerRow = Math.floor(container.offsetWidth / CARD_WIDTH);
     const totalVideos = videosRef.current.length;
     const totalRows = Math.ceil(totalVideos / 3);
     const currentIndex = focusedVideoIndexRef.current;
@@ -154,19 +156,34 @@ function Creators() {
         }
       }
     } else if (action === keyEvents.ArrowLeft) {
-      if (currentIndex > 0) {
-        nextIndex = currentIndex - 1;
-      } else {
-        // setPrimaryMenu("Drawer");
+      // if (currentIndex > 0) {
+      //   nextIndex = currentIndex - 1;
+      // } else {
+      //   // setPrimaryMenu("Drawer");
+      //   setIsDrawerVisible(true);
+      //   return;
+      // }
+      if (currentCol === 0) {
+        // First column of any row
         setIsDrawerVisible(true);
         return;
+      } else {
+        nextIndex = currentIndex - 1;
       }
+      
     } else if (action === keyEvents.ArrowRight) {
       if (currentIndex < totalVideos - 1) {
         nextIndex = currentIndex + 1;
       }
     } else if (action === keyEvents.Enter) {
       const selectedVideo = videosRef.current[currentIndex];
+
+
+
+      console.log("playlist episodes  enter..", selectedVideo)
+   
+
+
       navigate("/episodes", { state: { playlist: selectedVideo } });
       return;
     } else if (action === keyEvents.Back) {
@@ -264,6 +281,12 @@ function Creators() {
   };
 
   const getEpisodes = (playlist) => {
+
+
+     console.log("playlist episodes ..", playlist)
+
+
+
     navigate("/episodes", {
       state: { playlist: playlist },
     });

@@ -28,7 +28,7 @@ function SearchInput({
     } else if (primaryMenu !== "Search") {
       inputRef.current?.blur(); // Blur the input if `primaryMenu` is not "Search"
     }
-  }, [isFocused, primaryMenu]);
+  }, [isFocused, primaryMenu,inputRef]);
 
   return (
     <div

@@ -1,5 +1,5 @@
-import React from "react";
-import { Routes, Route } from "react-router-dom";
+import {React,useEffect} from "react";
+import { Routes, Route,useLocation } from "react-router-dom";
 import VideoPlayer from "../views/pages/VideoPlayer";
 import Oftv from "../views/pages/Oftv";
 import Creators from "../views/pages/Creators";
@@ -7,8 +7,16 @@ import Episodes from "../views/pages/Episodes";
 import Search from "../views/pages/Search";
 import SplashScreen from "../views/pages/splash";
 import DrawerLayout from "../layout/index"; // Import the new layout
+import { sendAnalyticsEvent } from "../utils/analytics";
 
 const AppRoutes = () => {
+  const location = useLocation();
+  useEffect(() => {
+    sendAnalyticsEvent("page_views", {
+      page: location.pathname,
+    });
+  }, [location.pathname]);
+  
   return (
     <Routes>
       {/* Routes wrapped with SideDrawer */}

@@ -6,6 +6,7 @@ import menuIcon from "../../assets/images/Menu_1_Deselected.png";
 import creators from "../../assets/images/Menu_2_Deselected.png";
 import search from "../../assets/images/Menu_0_Deselected.png";
 import { colors } from "../../constants";
+import { sendAnalyticsEvent } from "../../utils/analytics";
 
 const SideDrawer = ({ isVisible, onClose, onMouseEnter, onMouseLeave }) => {
   const [focusedItemIndex, setFocusedItemIndex] = useState(0);
@@ -18,23 +19,68 @@ const SideDrawer = ({ isVisible, onClose, onMouseEnter, onMouseLeave }) => {
     { name: "Creators", icon: creators },
   ];
 
+  // const handleNavigation = (selectedIndex) => {
+  //   let  url =""
+  //   switch (selectedIndex) {
+  //     case 0:
+  //       url ="/search"
+  //      sendAnalyticsEvent("link_click", { url });
+  //       navigate("/search");
+  //       break;
+  //     case 1:
+  //       url ="/home"
+  //       sendAnalyticsEvent("link_click", { url });
+  //       navigate("/home");
+
+  //       break;
+  //     case 2:
+  //       url ="/creators"
+  //       sendAnalyticsEvent("link_click", { url });
+  //       navigate("/creators");
+  //       break;
+  //     default:
+  //       console.log("Invalid selection");
+  //   }
+  // };
   const handleNavigation = (selectedIndex) => {
+    let url = "";
+    let page_type = "";
+  
     switch (selectedIndex) {
       case 0:
-        navigate("/search");
+        url = "/search";
+        page_type = "SEARCH";
         break;
       case 1:
-        navigate("/home");
+        url = "/home";
+        page_type = "HOME";
         break;
       case 2:
-        navigate("/creators");
+        url = "/creators";
+        page_type = "CREATORS";
         break;
       default:
         console.log("Invalid selection");
+        return;
     }
+  
+    sendAnalyticsEvent("page_views", {
+      app: "LGTV",
+      captured_at: new Date().toISOString(),
+      location: url?.includes("home")?"/":url,
+      page_type,
+      referer: "",
+      screen_height: window.innerHeight,
+      screen_width: window.innerWidth,
+      // user_agent:"//OFTV 3.0.3",
+    });
+  
+    navigate(url);
   };
-
+  
   const handleItemClick = (index) => {
+  
+
     setFocusedItemIndex(index);
     handleNavigation(index);
   };
@@ -188,7 +234,9 @@ const SideDrawer = ({ isVisible, onClose, onMouseEnter, onMouseLeave }) => {
           onClick={onClose}
         >
           {items.map((item, index) => (
+            
             <div
+            key={index}
               style={{
                 border:
                   hoveredItemIndex === index || focusedItemIndex === index
@@ -199,7 +247,7 @@ const SideDrawer = ({ isVisible, onClose, onMouseEnter, onMouseLeave }) => {
               }}
             >
               <img
-                key={index}
+               
                 src={item.icon}
                 alt={item.name}
                 style={{

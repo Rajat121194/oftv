@@ -1,5 +1,5 @@
 import React from "react";
-import { MdFavorite } from "react-icons/md";
+// import { MdFavorite } from "react-icons/md";
 import { colors } from "../../../constants";
 import ImageWithFallback from "../../components/Image";
 
@@ -8,7 +8,7 @@ function PlaylistCard({ video, isFocused, onMouseOver, onClick }) {
   const CARD_HEIGHT = CARD_WIDTH * 0.6;
 
   const playlist = video;
-  const { is_favorite } = playlist;
+  // const { is_favorite } = playlist;
   const thumbnail = playlist.featured_image?.[480];
 
   return (

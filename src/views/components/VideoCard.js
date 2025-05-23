@@ -3,7 +3,7 @@ import React from "react";
 import { colors } from "../../constants";
 import ImageWithFallback from "./Image";
 
-function VideoCard({ video, isFocused, onMouseOver, onClick }) {
+function VideoCard({ video, isFocused, onMouseOver, onClick ,primaryMenu}) {
   const CARD_WIDTH = window.innerWidth / 5;
   const CARD_HEIGHT = CARD_WIDTH * 0.9;
 
@@ -46,7 +46,7 @@ function VideoCard({ video, isFocused, onMouseOver, onClick }) {
         style={{
           width: "100%",
           height: "13vw",
-          border: `0.4rem solid ${isFocused ? colors.primary : "transparent"}`,
+          border: `0.4rem solid ${isFocused &&primaryMenu==="Videos"? colors.primary : "transparent"}`,
           boxSizing: "border-box",
           borderRadius: 5,
         }}

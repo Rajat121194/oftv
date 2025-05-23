@@ -80,3 +80,7 @@ input:focus {
   background-color: rgb(20, 208, 222);
   cursor: "pointer";
 }
+
+.search-input::placeholder {
+  color: white;
+}

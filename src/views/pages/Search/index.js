@@ -6,11 +6,12 @@ import SearchInput from "../../components/SearchInput";
 // import Header from "../../components/Header";
 import PlaylistCard from "./PlaylistCard";
 import CreatorCard from "./creatorCard";
-import { colors } from "../../../constants";
 // import SideDrawer from "../../components/SideDrawer";
 // import scrollToPosition from "../../../utils/scrollToPosition";
 import { getKeyEvent, keyEvents } from "../../../utils/keyEvents";
 import { useDrawer } from "../../../context/DrawerContext";
+// import { sendAnalyticsEvent } from "../../../utils/analytics";
+import { SEARCH_API_URL } from "../../../utils/apiUrls";
 
 const Search = () => {
   const navigate = useNavigate();
@@ -29,6 +30,12 @@ const Search = () => {
   const searchInputRef = useRef(null);
   const [searchLoading, setSearchloading] = useState(false);
   const getEpisodes = (playlist) => {
+
+
+
+
+
+
     navigate("/episodes", {
       state: { playlist: playlist },
     });
@@ -153,7 +160,7 @@ const Search = () => {
     } else if (action === keyEvents.Enter) {
       // Call the gotoVideoPlayer function with the unique_id of the focused video
       const focusedVideo = videosRef.current[focusedVideoIndexRef.current];
-      gotoVideoPlayer(focusedVideo.unique_id);
+      gotoVideoPlayer(focusedVideo);
     }
   };
 
@@ -180,7 +187,7 @@ const Search = () => {
       const cacheKey = "search";
       const cacheDuration = 10 * 60 * 1000;
 
-      const apiUrl = `https://search.of.tv/v0/all?limit=50&offset=0&q=${searchQuery}`;
+      const apiUrl = `${SEARCH_API_URL}/all?limit=50&offset=0&q=${searchQuery}`;
       const response = await fetch(apiUrl);
 
       if (!response.ok) {
@@ -237,8 +244,29 @@ const Search = () => {
   //   setIsDrawerVisible(false);
   // };
 
-  const gotoVideoPlayer = (unique_id) => {
-    navigate("/video-player", { state: { item: unique_id } });
+  const gotoVideoPlayer = (video) => {
+
+console.log("video in goto player //", video)
+    // const analyticsPayload = {
+    //   app: "LGTV", 
+    //   captured_at: new Date().toISOString(),
+    //   creator_unique_id:video?.creator?.unique_id,
+    //   destination: `https://onlyfans.com/${video?.creator?.of_handle}`,
+    //   link_type: "BUTTON",
+    //   location: `/v/${video.unique_id}`,
+    //   page_type: "VIDEO",
+    //   referer: "",
+    //   screen_width: window.innerWidth,
+    //   screen_height: window.innerHeight,
+    //   // // // user_agent: getUserAgentDetails(),
+    //   video_unique_id: video.unique_id,
+    //   additional_data: {},
+    // };
+    
+    // // Send analytics event
+    // sendAnalyticsEvent("link_clicks", analyticsPayload);
+
+    navigate("/video-player", { state: { item: video?.unique_id } });
   };
 
   const videoMouseOver = (index) => {
@@ -468,7 +496,7 @@ const Search = () => {
           padding: "10px",
           marginTop: "10px",
           height: "50vh",
-          marginLeft: "2rem",
+          marginLeft: "4rem",
         }}
       >
         {videos.map((video, index) => (
@@ -478,7 +506,7 @@ const Search = () => {
             onMouseOver={() => videoMouseOver(index)}
             video={video}
             onClick={() => {
-              gotoVideoPlayer(video.unique_id);
+              gotoVideoPlayer(video);
             }}
             primaryMenu={primaryMenu}
           />

@@ -4,6 +4,7 @@ import { Outlet } from "react-router-dom";
 import SideDrawer from "../views/components/SideDrawer";
 import { useNavigate } from "react-router-dom";
 import { useDrawer } from "../context/DrawerContext";
+import { sendAnalyticsEvent } from "../utils/analytics";
 const DrawerLayout = () => {
   const navigate = useNavigate();
   const { isDrawerVisible, setIsDrawerVisible } = useDrawer();
@@ -34,7 +35,21 @@ const DrawerLayout = () => {
         onClose={() => {
           const currentPage = window.offtvDataStore.currentPageName;
           if (currentPage) {
+            
+
+             sendAnalyticsEvent("page_views", {
+                  app: "LGTV",
+                  captured_at: new Date().toISOString(),
+                  location: currentPage?.includes("Home")?"/":`/${currentPage.toLowerCase()}`,
+                  page_type:currentPage.toUpperCase(),
+                  referer: "",
+                  screen_height: window.innerHeight,
+                  screen_width: window.innerWidth,
+                  // user_agent:"//OFTV 3.0.3",
+                });
             navigate(`/${currentPage.toLowerCase()}`);
+
+
           }
 
           setIsDrawerVisible(false);

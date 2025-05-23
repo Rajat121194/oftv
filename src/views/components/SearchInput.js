@@ -28,7 +28,7 @@ function SearchInput({
     } else {
       inputRef.current?.blur();
     }
-  }, [primaryMenu]);
+  }, [primaryMenu,inputRef]);
 
   return (
     <div
@@ -63,9 +63,9 @@ function SearchInput({
             cursor: primaryMenu === "Search" ? "text" : "default",
           }}
           placeholder="Search.."
-          placeholderStyle={{
-            color: "white",
-          }}
+          // placeholderStyle={{
+          //   color: "white",
+          // }}
           disabled={primaryMenu !== "Search"}
         />
 
