@@ -10,7 +10,7 @@ import CreatorCard from "./creatorCard";
 // import scrollToPosition from "../../../utils/scrollToPosition";
 import { getKeyEvent, keyEvents } from "../../../utils/keyEvents";
 import { useDrawer } from "../../../context/DrawerContext";
-// import { sendAnalyticsEvent } from "../../../utils/analytics";
+import { sendAnalyticsEvent } from "../../../utils/analytics";
 import { SEARCH_API_URL } from "../../../utils/apiUrls";
 
 const Search = () => {
@@ -265,7 +265,17 @@ console.log("video in goto player //", video)
     
     // // Send analytics event
     // sendAnalyticsEvent("link_clicks", analyticsPayload);
-
+    sendAnalyticsEvent("page_views", {
+      app: "LGTV",
+      captured_at: new Date().toISOString(),
+      location: `/v/${video?.unique_id}`,
+      page_type:"VIDEO",
+      referer: "",
+      screen_height: window.innerHeight,
+      screen_width: window.innerWidth,
+     
+    });
+   
     navigate("/video-player", { state: { item: video?.unique_id } });
   };
 

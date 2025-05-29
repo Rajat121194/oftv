@@ -7,6 +7,7 @@ import { getKeyEvent, keyEvents } from "../../../utils/keyEvents";
 
 import { BASE_API_URL } from "../../../utils/apiUrls";
 import Detail from "./Detail";
+import { sendAnalyticsEvent } from "../../../utils/analytics";
 function Episodes() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -79,7 +80,15 @@ function Episodes() {
         // setIsPopupFocused(true);
         // setSelectedEpisode(episodes[focusedVideoIndex]);
 
-
+        sendAnalyticsEvent("page_views", {
+          app: "LGTV",
+          captured_at: new Date().toISOString(),
+          location: `/v/${episodes[focusedVideoIndex]?.unique_id}`,
+          page_type:"VIDEO",
+          referer: "",
+          screen_height: window.innerHeight,
+          screen_width: window.innerWidth,
+        });
         navigate("/video-player", {
           state: { item: episodes[focusedVideoIndex]?.unique_id ,from:"episodes", playlist: playlist},
         });
@@ -157,6 +166,7 @@ function Episodes() {
     navigate,
     selectedEpisode,
     isDetailFocused
+    
   ]);
 
   const fetchEpisodes = useCallback(async () => {
@@ -190,11 +200,34 @@ function Episodes() {
   }, [oftv_handle, focusedVideoIndex]);
 
   useEffect(() => {
+  sendAnalyticsEvent("page_views", {
+      app: "LGTV",
+      captured_at: new Date().toISOString(),
+      location: `/c/${oftv_handle}`,
+      page_type:"CREATOR",
+      referer: "",
+      screen_height: window.innerHeight,
+      screen_width: window.innerWidth,
+      // user_agent:"//OFTV 3.0.3",
+    });
+   
+
+
     fetchEpisodes();
   }, [fetchEpisodes]);
 
   const handlePlay = (episode, index) => {
-
+    sendAnalyticsEvent("page_views", {
+      app: "LGTV",
+      captured_at: new Date().toISOString(),
+      location: `/v/${episode?.unique_id}`,
+      page_type:"VIDEO",
+      referer: "",
+      screen_height: window.innerHeight,
+      screen_width: window.innerWidth,
+     
+    });
+   
 
     navigate("/video-player", {
       state: { item: episode?.unique_id ,from:"episodes", playlist: playlist },

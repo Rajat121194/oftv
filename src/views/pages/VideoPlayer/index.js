@@ -50,6 +50,9 @@ function VideoPlayer() {
   const isPlayingRef = useRef(false);
   const flushIntervalRef = useRef(null);
   const lastPositionRef = useRef(0);
+  const totalWatchTimeRef = useRef(0);
+  const lastTimeRef = useRef(0);
+  const lastTimestampRef = useRef(Date.now());
   const generateNewPlayId = () => uuidv4();
   // Flush events every 5 seconds if any exist
   const flushEvents = useCallback(() => {
@@ -121,6 +124,7 @@ function VideoPlayer() {
     currentPlayId.current = uuidv4();
     eventsBatch.current = [];
     lastPositionRef.current = 0;
+   
 
     const player = window.videojs(playerRef.current, {
       controls: false,
@@ -141,24 +145,32 @@ function VideoPlayer() {
     // Smart timeupdate handler
     const handleTimeUpdate = throttle(() => {
       if (!isPlayingRef.current) return;
-
+    
       const currentTime = player.currentTime();
-      const positionChanged =
-        Math.abs(currentTime - lastPositionRef.current) >= 1;
-
-      if (positionChanged) {
-        eventsBatch.current.push({
-          app: "LGTV",
-          captured_at: new Date().toISOString(),
-          video_play_id: currentPlayId.current,
-          video_unique_id: videoUniqueIdRef.current,
-          event_type: "VIDEO_TIMEUPDATE",
-          playback_seconds: currentTime,
-          cumulative_watch_time: currentTime,
-        });
-        lastPositionRef.current = currentTime;
+      const now = Date.now();
+    
+      const timeWatched = (now - lastTimestampRef.current) / 1000;
+    
+      // Only count time if user didn’t seek (jump too much)
+      const positionDelta = Math.abs(currentTime - lastPositionRef.current);
+      if (positionDelta < 1.5) {
+        totalWatchTimeRef.current += timeWatched;
       }
+    
+      eventsBatch.current.push({
+        app: "LGTV",
+        captured_at: new Date().toISOString(),
+        video_play_id: currentPlayId.current,
+        video_unique_id: videoUniqueIdRef.current,
+        event_type: "VIDEO_TIMEUPDATE",
+        playback_seconds: currentTime,
+        cumulative_watch_time: totalWatchTimeRef.current,
+      });
+    
+      lastTimestampRef.current = now;
+      lastPositionRef.current = currentTime;
     }, 1000);
+    
 
     const handlePlay = () => {
       isPlayingRef.current = true;
@@ -175,6 +187,11 @@ function VideoPlayer() {
     };
 
     const handlePause = () => {
+
+      const now = Date.now();
+      const timeWatched = (now - lastTimestampRef.current) / 1000;
+      totalWatchTimeRef.current += timeWatched;
+      lastTimestampRef.current = now;
       isPlayingRef.current = false;
       setIsPlaying(false);
       const currentTime = player.currentTime();
@@ -185,7 +202,8 @@ function VideoPlayer() {
         video_unique_id: videoUniqueIdRef.current,
         event_type: "VIDEO_PAUSE",
         playback_seconds: currentTime,
-        cumulative_watch_time: currentTime,
+        cumulative_watch_time: totalWatchTimeRef.current,
+
       });
       flushEvents(); // Immediate flush on pause
     };
@@ -210,6 +228,8 @@ function VideoPlayer() {
     player.on("play", handlePlay);
     player.on("pause", handlePause);
     player.on("ended", handleEnded);
+    player.on("seeked", handleSeek);
+    player.off("seeked", handleSeek);
 
     player.play();
 
@@ -222,7 +242,7 @@ function VideoPlayer() {
         video_unique_id: videoUniqueIdRef.current,
         event_type: "VIDEO_ENDSESSION",
         playback_seconds: player.currentTime(),
-        cumulative_watch_time: player.currentTime(),
+        cumulative_watch_time: totalWatchTimeRef.current,
       });
       flushEvents();
 
@@ -246,6 +266,8 @@ function VideoPlayer() {
   const handleSeek = (e) => {
     const player = window.videojs(playerRef.current);
     const newTime = (e.nativeEvent.offsetX / e.target.offsetWidth) * duration;
+    lastTimestampRef.current = Date.now(); // Reset timestamp to now after seek
+    lastPositionRef.current = player.currentTime(); // Reset position
     player.currentTime(newTime);
   };
 

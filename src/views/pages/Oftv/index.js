@@ -10,7 +10,7 @@ import Row from "./Row";
 // import SideDrawer from "../../components/SideDrawer";
 import { useDrawer } from "../../../context/DrawerContext";
 import Slider from "./Slider";
-// import { sendAnalyticsEvent } from "../../../utils/analytics";
+import { sendAnalyticsEvent } from "../../../utils/analytics";
 import { BASE_API_URL, SEARCH_API_URL } from "../../../utils/apiUrls";
 const OFFSET = 30;
 
@@ -402,7 +402,16 @@ function Oftv() {
     } else if (action === keyEvents.Enter) {
       console.log("slider video ", sliderList?.items[activeSlideIndex])
 
-     
+      sendAnalyticsEvent("page_views", {
+        app: "LGTV",
+        captured_at: new Date().toISOString(),
+        location: `/v/${sliderList?.items[activeSlideIndex]?.unique_id}`,
+        page_type:"VIDEO",
+        referer: "",
+        screen_height: window.innerHeight,
+        screen_width: window.innerWidth,
+       
+      });
 
       navigate("/video-player", {
         state: { item: sliderList?.items[activeSlideIndex]?.unique_id },
@@ -460,6 +469,16 @@ function Oftv() {
       // console.log("Selected episode:", episode, index);
       // setSelectedEpisode(episode);
       // setPrimaryMenu("Popup");
+      sendAnalyticsEvent("page_views", {
+        app: "LGTV",
+        captured_at: new Date().toISOString(),
+        location: `/v/${episode?.unique_id}`,
+        page_type:"VIDEO",
+        referer: "",
+        screen_height: window.innerHeight,
+        screen_width: window.innerWidth,
+       
+      });
       navigate("/video-player", {
         state: { item: episode?.unique_id },
       });

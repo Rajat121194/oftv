@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { getUserAgentDetails } from "../../../utils/getUserAgentDetails";
-import { UTF8_KEY } from "../../../utils/apiUrls";
+import { BRIDGE_URL, UTF8_KEY } from "../../../utils/apiUrls";
 import CryptoJS from "crypto-js";
 const Detail = ({ focusedVideo }) => {
 
@@ -52,7 +52,7 @@ const AES_KEY = CryptoJS.enc.Utf8.parse(UTF8_KEY);
       const encryptedData = encryptPayload(analyticsPayload);
   
       if (focusedVideo?.creator?.of_handle && encryptedData) {
-        const url = `https://beta.of.tv/of-bridge?data=${encodeURIComponent(encryptedData)}&redirect=https://onlyfans.com/${focusedVideo?.creator.of_handle}`;
+        const url = `${BRIDGE_URL}?data=${encodeURIComponent(encryptedData)}&redirect=https://onlyfans.com/${focusedVideo?.creator.of_handle}`;
   
         try {
           const canvas = document.getElementById('tv-qr-canvas');
