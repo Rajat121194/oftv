@@ -7,18 +7,19 @@ import creators from "../../assets/images/Menu_2_Deselected.png";
 import search from "../../assets/images/Menu_0_Deselected.png";
 import { colors } from "../../constants";
 import { sendAnalyticsEvent } from "../../utils/analytics";
+// import { useWebOs } from "../../context/WebOsContext";
 
 const SideDrawer = ({ isVisible, onClose, onMouseEnter, onMouseLeave }) => {
   const [focusedItemIndex, setFocusedItemIndex] = useState(0);
   const [hoveredItemIndex, setHoveredItemIndex] = useState(null);
   const navigate = useNavigate();
-
+  // const webOSVersion= useWebOs();
   const items = [
     { name: "Search", icon: search },
     { name: "Home", icon: menuIcon },
     { name: "Creators", icon: creators },
   ];
-
+// console.log("tv verison of webos ..", webOSVersion)
   // const handleNavigation = (selectedIndex) => {
   //   let  url =""
   //   switch (selectedIndex) {
@@ -149,7 +150,11 @@ const SideDrawer = ({ isVisible, onClose, onMouseEnter, onMouseLeave }) => {
           }}
         />
       </div>
-
+      {/* {webOSVersion && (
+  <h2 style={{ color: "white", fontSize: "1.2rem", marginTop: "20px" }}>
+    webOS Version: {webOSVersion}
+  </h2>
+)} */}
       <div
         style={{
           marginBottom: "290px",

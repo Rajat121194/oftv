@@ -1,9 +1,8 @@
-
 import React, { useEffect, useState, useRef } from "react";
 import { FaPlay } from "react-icons/fa";
 import "./Slider.css";
 import { useNavigate } from "react-router-dom";
-
+import { useWebOs } from "../../../context/WebOsContext";
 const Slider = ({
   slides,
   activeSlideIndex,
@@ -15,7 +14,7 @@ const Slider = ({
   const [isVideoPlaying, setIsVideoPlaying] = useState(false); // Track if video is playing
   const videoRefs = useRef([]); // Use an array of refs for each video
   const navigate = useNavigate();
-
+  const webOSVersion = useWebOs();
   // Update loading state when slides are available
   useEffect(() => {
     if (slides && slides.length > 0) {
@@ -48,8 +47,8 @@ const Slider = ({
   useEffect(() => {
     let isMounted = true;
     const timeouts = [];
-  
-    if (!isLoading && videoRefs.current) {
+
+    if (!isLoading && videoRefs.current && (webOSVersion !== null || webOSVersion > 5.0)) {
       videoRefs.current.forEach((video, index) => {
         if (index === activeSlideIndex && video) {
           const timeoutId = setTimeout(() => {
@@ -68,14 +67,14 @@ const Slider = ({
         }
       });
     }
-  
+
     return () => {
       isMounted = false;
       // Clear any timeouts
       timeouts.forEach(clearTimeout);
     };
-  }, [activeSlideIndex, isLoading]);
-  
+  }, [activeSlideIndex, isLoading, webOSVersion]);
+
   // Handle next and previous slide changes
   // const handleNext = () => {
   //   onSlideChange((prev) => (prev + 1) % slides?.length);
@@ -124,36 +123,71 @@ const Slider = ({
                 key={`${index}${slide?.unique_id}`}
               >
                 {primaryMenu === "Slider" && slide?.preview?.mp4 ? (
+                  // <>
+                  //   {/* Render thumbnail before video */}
+                  //   <img
+                  //     src={slide?.thumbnail[1080]}
+                  //     alt={slide?.title}
+                  //     className="slide-image"
+                  //     style={{
+                  //       display:
+                  //         isVideoPlaying || index !== activeSlideIndex
+                  //           ? "none"
+                  //           : "block", // Hide thumbnail when video is playing
+                  //     }}
+                  //   />
+
+                  //   {/* Render video only when active and not playing */}
+                  //   <video
+                  //     ref={(el) => (videoRefs.current[index] = el)}
+                  //     className="slide-video video-js vjs-default-skin"
+                  //     loop
+                  //     muted
+                  //     style={{
+                  //       display:
+                  //         index === activeSlideIndex && isVideoPlaying
+                  //           ? "block"
+                  //           : "none", // Show video only when active and playing
+                  //     }}
+                  //     key={slide?.unique_id}
+                  //   >
+                  //     <source src={slide?.preview?.mp4} type="video/mp4" />
+                  //   </video>
+                  // </>
                   <>
-                    {/* Render thumbnail before video */}
+                    {/* Thumbnail */}
                     <img
                       src={slide?.thumbnail[1080]}
                       alt={slide?.title}
                       className="slide-image"
                       style={{
                         display:
-                          isVideoPlaying || index !== activeSlideIndex
-                            ? "none"
-                            : "block", // Hide thumbnail when video is playing
+                          webOSVersion <= 5 ||
+                          !isVideoPlaying ||
+                          index !== activeSlideIndex
+                            ? "block"
+                            : "none",
                       }}
                     />
 
-                    {/* Render video only when active and not playing */}
-                    <video
-                      ref={(el) => (videoRefs.current[index] = el)}
-                      className="slide-video video-js vjs-default-skin"
-                      loop
-                      muted
-                      style={{
-                        display:
-                          index === activeSlideIndex && isVideoPlaying
-                            ? "block"
-                            : "none", // Show video only when active and playing
-                      }}
-                      key={slide?.unique_id}
-                    >
-                      <source src={slide?.preview?.mp4} type="video/mp4" />
-                    </video>
+                    {/* Video */}
+                    {webOSVersion > 5 && (
+                      <video
+                        ref={(el) => (videoRefs.current[index] = el)}
+                        className="slide-video video-js vjs-default-skin"
+                        loop
+                        muted
+                        style={{
+                          display:
+                            index === activeSlideIndex && isVideoPlaying
+                              ? "block"
+                              : "none",
+                        }}
+                        key={slide?.unique_id}
+                      >
+                        <source src={slide?.preview?.mp4} type="video/mp4" />
+                      </video>
+                    )}
                   </>
                 ) : (
                   <img
@@ -216,11 +250,6 @@ const Slider = ({
 };
 
 export default Slider;
-
-
-
-
-
 
 // import React, { useEffect, useState, useRef } from "react";
 // import { FaPlay } from "react-icons/fa";

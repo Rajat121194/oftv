@@ -54,7 +54,7 @@ const Search = () => {
     setGenres(creators?.[0]?.hits || []);
     setVideos(creators?.[1]?.hits || []);
     if (creators?.[0]?.hits?.length > 0) {
-      setSelectedCategory(creators[0].hits[0].nickname);
+      setSelectedCategory(creators[0].hits[0].unique_id);
     }
   }, [searchLoading]);
 
@@ -72,7 +72,7 @@ const Search = () => {
         if (action === keyEvents.Enter) handleSubmit(searchQuery);
       } else if (primaryMenuRef.current === "Category") {
         const currentIndex = genresRef.current.findIndex(
-          (g) => g.nickname === selectedCategoryRef.current
+          (g) => g.unique_id === selectedCategoryRef.current
         );
         handleCategoryNavigation(action, currentIndex);
       } else if (primaryMenuRef.current === "Videos") {
@@ -95,7 +95,7 @@ const Search = () => {
       currentIndex < genres.length - 1
     ) {
       const nextIndex = currentIndex + 1;
-      setSelectedCategory(genres[nextIndex]?.nickname);
+      setSelectedCategory(genres[nextIndex]?.unique_id);
       containerRef.current.children[nextIndex]?.scrollIntoView({
         // behavior: "smooth",
         inline: "center",
@@ -106,7 +106,7 @@ const Search = () => {
         setIsDrawerVisible(true);
       } else if (currentIndex > 0) {
         const prevIndex = currentIndex - 1;
-        setSelectedCategory(genres[prevIndex]?.nickname);
+        setSelectedCategory(genres[prevIndex]?.unique_id);
         containerRef.current.children[prevIndex]?.scrollIntoView({
           // behavior: "smooth",
           inline: "center",
@@ -324,7 +324,7 @@ console.log("video in goto player //", video)
   const videoMouseOverGenre = (index) => {
     setPrimaryMenu("Category");
     setFocusedVideoIndex(index);
-    setSelectedCategory(genres[index]?.nickname);
+    setSelectedCategory(genres[index]?.unique_id);
 
     // const container = containerRef.current;
     // const totalGenres = genres.length;
@@ -484,9 +484,9 @@ console.log("video in goto player //", video)
                 video={genre}
                 primaryMenu={primaryMenu}
                 onMouseOver={() => videoMouseOverGenre(index)}
-                isFocused={selectedCategory === genre.nickname}
+                isFocused={selectedCategory === genre.unique_id}
                 onClick={() => {
-                  setSelectedCategory(genre.nickname);
+                  setSelectedCategory(genre.unique_id);
                   getEpisodes(genre);
                 }}
               />

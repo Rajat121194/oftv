@@ -13,12 +13,13 @@ import Row from "./Row";
 import { colors } from "../../../constants";
 import { v4 as uuidv4 } from "uuid";
 import { sendAnalyticsEvent } from "../../../utils/analytics";
-
+import {useWebOs} from "../../../context/WebOsContext"
 import { set, size, throttle } from "lodash";
 import { BASE_API_URL } from "../../../utils/apiUrls";
 import { DES } from "crypto-js";
 import Detail from "../Episodes/Detail";
 function VideoPlayer() {
+ 
   const navigate = useNavigate();
   const location = useLocation();
   const { item } = location?.state || {};
@@ -35,7 +36,6 @@ function VideoPlayer() {
   const [progress, setProgress] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-
   const [isPlaying, setIsPlaying] = useState(false); // State to track play/pause
 
   const [showControls, setShowControls] = useState(false);
@@ -54,6 +54,12 @@ function VideoPlayer() {
   const lastTimeRef = useRef(0);
   const lastTimestampRef = useRef(Date.now());
   const generateNewPlayId = () => uuidv4();
+
+
+  const webOSVersion= useWebOs();
+  
+  // If webOS version is greater than 5, show unsupported message
+ 
   // Flush events every 5 seconds if any exist
   const flushEvents = useCallback(() => {
     if (eventsBatch.current.length > 0) {
@@ -631,7 +637,55 @@ console.log("form is .. play", location?.state?.playlist)
     location.state.playlist
    
   ]);
-
+  if (webOSVersion !== null && webOSVersion < 5.0 ) {
+    return (
+      <div
+        style={{
+          padding: '20px',
+          fontFamily: 'sans-serif',
+          textAlign: 'center',
+          height: '100vh',
+          width: '100vw',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          alignItems: 'center',
+          color: 'white',
+          backgroundColor: 'black',
+          boxSizing: 'border-box',
+        }}
+      >
+        <h2
+          style={{
+            fontSize: 'clamp(24px, 5vw, 60px)', // Responsive, scales between 24px and 60px
+            marginBottom: '20px',
+          }}
+        >
+          Unsupported LG TV Version
+        </h2>
+        <p
+          style={{
+            fontSize: 'clamp(16px, 2.5vw, 32px)',
+            maxWidth: '90%',
+            lineHeight: 1.4,
+          }}
+        >
+          Your TV is running webOS {webOSVersion}, which is not supported by this app.
+        </p>
+        <p
+          style={{
+            fontSize: 'clamp(14px, 2vw, 28px)',
+            maxWidth: '90%',
+            lineHeight: 1.4,
+            marginTop: '12px',
+          }}
+        >
+          Please update your TV or use a newer model.
+        </p>
+      </div>
+    );
+  }
+  
   console.log("actiev index is ....", activeIndex);
   return (
     <div
@@ -663,6 +717,7 @@ console.log("form is .. play", location?.state?.playlist)
       </button> */}
 
       {/* Video Player */}
+      
       <video
         ref={playerRef}
         className="video-js vjs-default-skin"
