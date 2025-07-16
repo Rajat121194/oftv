@@ -9,6 +9,6 @@ ares-novacom --device target --getkey
 
 Build ->             npm run build
 Create Package ->    cd dist && ares-package .
-Install on device -> ares-install -d target com.oftv.app_3.0.5_all.ipk
+Install on device -> ares-install -d target com.oftv.app_3.0.6_all.ipk
 Launch on Device ->  ares-launch -d target com.oftv.app
 Debug on Device ->   ares-inspect -d target com.oftv.app
