@@ -661,7 +661,10 @@ console.log("form is .. play", location?.state?.playlist)
             marginBottom: '20px',
           }}
         >
-          Unsupported LG TV Version
+          {/* Unsupported LG TV Version */}
+          ⚠️ Unsupported LG TV Version ⚠️
+
+
         </h2>
         <p
           style={{
@@ -670,7 +673,10 @@ console.log("form is .. play", location?.state?.playlist)
             lineHeight: 1.4,
           }}
         >
-          Your TV is running webOS {webOSVersion}, which is not supported by this app.
+          {/* Your TV is running webOS {webOSVersion}, which is not supported by this app.
+           */}
+           OFTV requires LGTV Version 5.0 or later to function<br />
+           Current version: {webOSVersion}
         </p>
         <p
           style={{
@@ -680,7 +686,9 @@ console.log("form is .. play", location?.state?.playlist)
             marginTop: '12px',
           }}
         >
-          Please update your TV or use a newer model.
+          {/* Please update your TV or use a newer model.
+           */}
+           If possible, update your TV and try opening OFTV again
         </p>
       </div>
     );
