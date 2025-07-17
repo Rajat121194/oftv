@@ -297,28 +297,7 @@ function Oftv() {
   console.log("focus index ", focusedItemIndex);
   console.log("focus primaryMenu ", primaryMenu);
   console.log("activeSlideindex", activeSlideIndex);
-  // const handleScrollToFocusedItem = () => {
-  //   const container = scrollRefItems.current;
-  //   const rowElement = container?.children[focusedItemIndex];
-  //   const itemElement = rowElement?.children[activeIndex];
-  //   if (itemElement) {
-  //     const containerHeight = container.clientHeight;
-  //     const itemTop = itemElement.offsetTop;
-  //     const itemBottom = itemTop + itemElement.clientHeight;
-  //     const scrollTop = container.scrollTop;
-  //     const scrollBottom = scrollTop + containerHeight;
-  //     const threshold = containerHeight * SCROLL_THRESHOLD;
-  //     if (
-  //       itemTop < scrollTop + threshold ||
-  //       itemBottom > scrollBottom - threshold
-  //     ) {
-  //       container.scrollTo({
-  //         top: itemTop - containerHeight * 0.5 + itemElement.clientHeight * 0.5,
-  //         behavior: "smooth",
-  //       });
-  //     }
-  //   }
-  // };
+
 
   const handleHeaderKeyDown = (action) => {
     if (action === keyEvents.ArrowDown) {
@@ -340,48 +319,7 @@ function Oftv() {
       });
     }
   };
-  // const handleCloseDrawer = () => {
-  //   setIsDrawerVisible(false);
-  //   setPrimaryMenu("Videos");
-  // };
 
-  // useEffect(() => {
-  //   const handleKeyDown = (e) => {
-  //     const action = getKeyEvent(e);
-
-  //     if (primaryMenu === "Videos") {
-  //       handleSearchKeyDown(action);
-  //     } else if (primaryMenu === "Header") {
-  //       handleHeaderKeyDown(action);
-  //     } else if (primaryMenu === "Popup") {
-  //       handlePopupKeyDown(action);
-  //     }
-
-  //     handleScrollToFocusedItem();
-  //   };
-
-  //   document.addEventListener("keydown", handleKeyDown);
-  //   return () => {
-  //     document.removeEventListener("keydown", handleKeyDown);
-  //   };
-  // }, [primaryMenu, focusedItemIndex, activeIndex]);
-
-  // const handlePlaybuttonKey = (action) => {
-  // if (primaryMenu === "PlayButton") {
-  //   if (action === keyEvents.ArrowRight) {
-  //     setActiveSlideIndex(activeSlideIndexRef.current - 1);
-  //   }
-  //   if (action === keyEvents.ArrowLeft) {
-  //     setPrimaryMenu("SideDrawer");
-  //     setIsDrawerVisible(true);
-  //   }
-  //   if (action === keyEvents.Enter) {
-  //     navigate("/video-player", {
-  //       state: { item: sliderList[activeSlideIndex]?.unique_id },
-  //     });
-  //   }
-  // }
-  // };
   console.log("primary menu ...", primaryMenu);
   const handleSliderKeyDown = (action) => {
     if (action === keyEvents.ArrowLeft) {
@@ -416,9 +354,10 @@ function Oftv() {
       navigate("/video-player", {
         state: { item: sliderList?.items[activeSlideIndex]?.unique_id },
       });
-    } else if (action === keyEvents.Back) {
-      window.close();
-    }
+    } 
+    // else if (action === keyEvents.Back) {
+    //   window.close();
+    // }
   };
 
   useEffect(() => {
@@ -466,9 +405,7 @@ function Oftv() {
     if (episode && episode.playlist_id) {
       navigate("/episodes", { state: { playlist: episode } });
     } else {
-      // console.log("Selected episode:", episode, index);
-      // setSelectedEpisode(episode);
-      // setPrimaryMenu("Popup");
+      
       sendAnalyticsEvent("page_views", {
         app: "LGTV",
         captured_at: new Date().toISOString(),
@@ -486,13 +423,7 @@ function Oftv() {
   };
   console.log("focused item ", focusedItemIndex);
 
-  // const handleMouseEnter = () => {
-  //   setIsDrawerVisible(true);
-  // };
-
-  // const handleMouseLeave = () => {
-  //   setIsDrawerVisible(false);
-  // };
+ 
   console.log("slider list is .....", sliderList);
 
   return (
@@ -503,31 +434,8 @@ function Oftv() {
         activeSlideIndex={activeSlideIndex}
         primaryMenu={primaryMenu}
       />
-      {/* {primaryMenu === "Popup" && (
-        <VideoActionPopup
-          popupIndex={popupIndex}
-          setPopupIndex={setPopupIndex}
-          playVideo={() => {
-            navigate("/video-player", {
-              state: { item: selectedEpisode?.unique_id },
-            });
-          }}
-          toggleFavorite={() => {
-            toggleFavorite(selectedEpisode);
-            setVideos(checkFavorites(videosRef.current));
-            setPrimaryMenu("Videos");
-          }}
-          selectedEpisode={selectedEpisode}
-        />
-      )} */}
-      {/* <SideDrawer
-        isVisible={isDrawerVisible}
-        onClose={handleCloseDrawer}
-        items={["Item 1", "Item 2", "Item 3"]}
-        // onSelect={handleDrawerSelect}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-      /> */}
+     
+      
       <div
         ref={scrollRefItems}
         style={{ overflowY: "hidden", height: "70vh", marginTop: "2vh" }}

@@ -10,7 +10,7 @@ import { sendAnalyticsEvent } from "../../utils/analytics";
 // import { useWebOs } from "../../context/WebOsContext";
 
 const SideDrawer = ({ isVisible, onClose, onMouseEnter, onMouseLeave }) => {
-  const [focusedItemIndex, setFocusedItemIndex] = useState(0);
+  const [focusedItemIndex, setFocusedItemIndex] = useState(1);
   const [hoveredItemIndex, setHoveredItemIndex] = useState(null);
   const navigate = useNavigate();
   // const webOSVersion= useWebOs();

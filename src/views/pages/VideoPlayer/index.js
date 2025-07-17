@@ -56,7 +56,6 @@ function VideoPlayer() {
   const generateNewPlayId = () => uuidv4();
 
 
-  const webOSVersion= useWebOs();
   
   // If webOS version is greater than 5, show unsupported message
  
@@ -637,62 +636,7 @@ console.log("form is .. play", location?.state?.playlist)
     location.state.playlist
    
   ]);
-  if (webOSVersion !== null && webOSVersion < 5.0 ) {
-    return (
-      <div
-        style={{
-          padding: '20px',
-          fontFamily: 'sans-serif',
-          textAlign: 'center',
-          height: '100vh',
-          width: '100vw',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
-          alignItems: 'center',
-          color: 'white',
-          backgroundColor: 'black',
-          boxSizing: 'border-box',
-        }}
-      >
-        <h2
-          style={{
-            fontSize: 'clamp(24px, 5vw, 60px)', // Responsive, scales between 24px and 60px
-            marginBottom: '20px',
-          }}
-        >
-          {/* Unsupported LG TV Version */}
-          ⚠️ Unsupported LG TV Version ⚠️
-
-
-        </h2>
-        <p
-          style={{
-            fontSize: 'clamp(16px, 2.5vw, 32px)',
-            maxWidth: '90%',
-            lineHeight: 1.4,
-          }}
-        >
-          {/* Your TV is running webOS {webOSVersion}, which is not supported by this app.
-           */}
-           OFTV requires LGTV Version 5.0 or later to function<br />
-           Current version: {webOSVersion}
-        </p>
-        <p
-          style={{
-            fontSize: 'clamp(14px, 2vw, 28px)',
-            maxWidth: '90%',
-            lineHeight: 1.4,
-            marginTop: '12px',
-          }}
-        >
-          {/* Please update your TV or use a newer model.
-           */}
-           If possible, update your TV and try opening OFTV again
-        </p>
-      </div>
-    );
-  }
+  
   
   console.log("actiev index is ....", activeIndex);
   return (
