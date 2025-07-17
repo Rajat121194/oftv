@@ -27,8 +27,7 @@ const SideDrawer = ({ isVisible, onClose, onMouseEnter, onMouseLeave }) => {
     { name: "Creators", icon: creators },
   ];
 
-
-  const routerLocation = useLocation();
+  const location = useLocation();
 
   useEffect(() => {
     const pathToIndex = {
@@ -38,11 +37,11 @@ const SideDrawer = ({ isVisible, onClose, onMouseEnter, onMouseLeave }) => {
       "/creators": 2,
     };
   
-    const index = pathToIndex[routerLocation.pathname];
+    const index = pathToIndex[location.pathname];
     if (index !== undefined) {
       setFocusedItemIndex(index);
     }
-  }, [routerLocation.pathname]);
+  }, [location.pathname]);
 
 
 
