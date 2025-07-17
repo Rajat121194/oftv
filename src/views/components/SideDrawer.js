@@ -8,17 +8,45 @@ import search from "../../assets/images/Menu_0_Deselected.png";
 import { colors } from "../../constants";
 import { sendAnalyticsEvent } from "../../utils/analytics";
 // import { useWebOs } from "../../context/WebOsContext";
+import { useLocation } from "react-router-dom"; 
 
 const SideDrawer = ({ isVisible, onClose, onMouseEnter, onMouseLeave }) => {
   const [focusedItemIndex, setFocusedItemIndex] = useState(1);
   const [hoveredItemIndex, setHoveredItemIndex] = useState(null);
   const navigate = useNavigate();
   // const webOSVersion= useWebOs();
+
+
+
+
+
+
   const items = [
     { name: "Search", icon: search },
     { name: "Home", icon: menuIcon },
     { name: "Creators", icon: creators },
   ];
+
+
+  const routerLocation = useLocation();
+
+  useEffect(() => {
+    const pathToIndex = {
+      "/search": 0,
+      "/home": 1,
+      "/": 1,
+      "/creators": 2,
+    };
+  
+    const index = pathToIndex[routerLocation.pathname];
+    if (index !== undefined) {
+      setFocusedItemIndex(index);
+    }
+  }, [routerLocation.pathname]);
+
+
+
+
 // console.log("tv verison of webos ..", webOSVersion)
   // const handleNavigation = (selectedIndex) => {
   //   let  url =""
